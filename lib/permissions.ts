@@ -194,7 +194,7 @@ export function canOpen(role: RoleKey, pathname: string, db: Dataset): boolean {
   const base = "/" + pathname.split("/")[1];
   if (base === "/report") {
     if (role === "parent") return pathname === `/report/${db.demoPlayerId}`;
-    return can(role, "viewFullProfile") || role === "director";
+    return (role === "headCoach" || role === "director") && canSeePlayer(role, db, pathname.split("/")[2]);
   }
   if (base === "/players" && pathname !== "/players") {
     const id = pathname.split("/")[2];
