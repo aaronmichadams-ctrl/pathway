@@ -1,0 +1,136 @@
+@import "tailwindcss";
+
+@theme inline {
+  --color-bg: #0e1621;
+  --color-surface: #16212e;
+  --color-raised: #1c2938;
+  --color-line: #243244;
+  --color-ink: #e8eef4;
+  --color-muted: #93a3b5;
+  --color-accent: #f08a3c;
+  --color-teal: #2bb3a3;
+  --color-info: #6fb7ff;
+  --color-danger: #f2877a;
+  --color-warning: #f5b26b;
+  --color-success: #7fd1b5;
+  --color-pos-gk: #7a5bb0;
+  --color-pos-def: #1f6e5a;
+  --color-pos-mid: #2d6a8f;
+  --color-pos-att: #c2502f;
+  --font-sans: var(--font-inter), ui-sans-serif, system-ui, sans-serif;
+  --font-display: var(--font-space-grotesk), ui-sans-serif, system-ui, sans-serif;
+}
+
+html {
+  color-scheme: dark;
+}
+
+body {
+  background: #0e1621;
+  color: #e8eef4;
+  font-family: var(--font-inter), ui-sans-serif, system-ui, sans-serif;
+  font-size: 14px;
+}
+
+h1,
+h2,
+h3,
+.font-display {
+  font-family: var(--font-space-grotesk), ui-sans-serif, system-ui, sans-serif;
+}
+
+:focus-visible {
+  outline: 2px solid #f08a3c;
+  outline-offset: 2px;
+  border-radius: 4px;
+}
+
+button,
+[role="button"],
+a,
+select,
+summary {
+  cursor: pointer;
+}
+button:disabled {
+  cursor: not-allowed;
+}
+
+/* Dense tables */
+.tbl {
+  width: 100%;
+  border-collapse: collapse;
+  font-size: 13px;
+}
+.tbl th {
+  text-align: left;
+  font-size: 11px;
+  font-weight: 600;
+  letter-spacing: 0.06em;
+  text-transform: uppercase;
+  color: #93a3b5;
+  padding: 8px 12px;
+  border-bottom: 1px solid #243244;
+  white-space: nowrap;
+}
+.tbl td {
+  padding: 8px 12px;
+  border-bottom: 1px solid #243244;
+  vertical-align: middle;
+}
+.tbl tbody tr:hover {
+  background: #1c2938;
+}
+.tbl tbody tr:last-child td {
+  border-bottom: 0;
+}
+
+@keyframes wave {
+  0%,
+  100% {
+    transform: scaleY(0.25);
+  }
+  50% {
+    transform: scaleY(1);
+  }
+}
+.wave-bar {
+  animation: wave 0.9s ease-in-out infinite;
+  transform-origin: center;
+}
+@keyframes pulse-ring {
+  0% {
+    box-shadow: 0 0 0 0 rgba(240, 138, 60, 0.5);
+  }
+  100% {
+    box-shadow: 0 0 0 28px rgba(240, 138, 60, 0);
+  }
+}
+.pulse-ring {
+  animation: pulse-ring 1.2s ease-out infinite;
+}
+@media (prefers-reduced-motion: reduce) {
+  .wave-bar,
+  .pulse-ring {
+    animation: none;
+  }
+}
+
+@media print {
+  .no-print {
+    display: none !important;
+  }
+  body {
+    background: #fff !important;
+    color: #000 !important;
+  }
+  .print-plain,
+  .print-plain * {
+    background: #fff !important;
+    color: #000 !important;
+    border-color: #999 !important;
+  }
+  main {
+    padding: 0 !important;
+  }
+}

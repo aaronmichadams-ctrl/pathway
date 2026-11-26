@@ -1,0 +1,206 @@
+import type { Corner, Dataset, Player, RoleKey, TeamKey } from "@/data/types";
+
+export interface RoleDef {
+  key: RoleKey;
+  label: string;
+  /** Staff id of the persona used when viewing as this role */
+  staffId?: string;
+  /** Own team for team-scoped roles */
+  team?: TeamKey;
+  adds: string;
+  sees: string;
+  approves: string;
+}
+
+/** Order used in the "View as" switcher. Mirrors the permissions matrix in the README. */
+export const ROLES: RoleDef[] = [
+  { key: "director", label: "Academy Director", staffId: "s-perez", adds: "Pathway notes", sees: "Everything", approves: "Plans, staff access" },
+  { key: "headCoach", label: "Head Coach", staffId: "s-childress", team: "U16", adds: "Everything for own team", sees: "Full profiles, own team", approves: "Final weekly training list, depth chart" },
+  { key: "assistantCoach", label: "Assistant Coach", staffId: "s-bell", team: "U16", adds: "Technical, tactical, psychological", sees: "Full profiles, own team", approves: "No" },
+  { key: "gkCoach", label: "Goalkeeper Coach", staffId: "s-schultze", adds: "GK items, GKs only", sees: "GK profiles, all teams", approves: "GK focus areas" },
+  { key: "performance", label: "Performance Coach", staffId: "s-marinelli", adds: "Load, growth, wellness", sees: "Full profiles", approves: "Load limits (override training items)" },
+  { key: "idp", label: "IDP Coach", staffId: "s-sample-idp", adds: "Individual session goals", sees: "Assigned players", approves: "Own IDP plans" },
+  { key: "medical", label: "Medical", staffId: "s-franklin", adds: "Injuries, return to play", sees: "Full medical", approves: "Return-to-play stages" },
+  { key: "education", label: "Player Welfare and Education", staffId: "s-lathan", adds: "Academics, welfare notes", sees: "Grades, all players", approves: "Academic support plans" },
+  { key: "admin", label: "Admin", staffId: "s-fouch", adds: "Compliance items", sees: "Compliance, travel", approves: "Requirement rules" },
+  { key: "scout", label: "Scout", staffId: "s-lynch", adds: "Pipeline notes", sees: "Pipeline", approves: "No" },
+  { key: "parent", label: "Parent", adds: "Nothing", sees: "Own child: report, status only", approves: "No" },
+  { key: "player", label: "Player", adds: "Wellness check-in", sees: "Own goals and clips", approves: "No" },
+];
+
+export const ROLE_BY_KEY = Object.fromEntries(ROLES.map((r) => [r.key, r])) as Record<RoleKey, RoleDef>;
+
+export type Cap =
+  | "viewFullProfile" // development plan, observations, film
+  | "viewMedicalDetail" // injury detail, load, growth, wellness numbers
+  | "viewGrades" // GPA and grade detail
+  | "viewAcademicStatus" // on track / needs support only
+  | "viewComplianceDetail"
+  | "addObservation"
+  | "addTrainingItem"
+  | "approveTrainingList"
+  | "editDepthChart"
+  | "publishDepthChart"
+  | "setLoadLimits"
+  | "logInjury"
+  | "advanceRtp"
+  | "approveAlerts"
+  | "manageCompliance"
+  | "editRequirements"
+  | "manageTravel"
+  | "viewPipeline"
+  | "addPipelineNote"
+  | "requestTrial"
+  | "approvePlans"
+  | "approveAcademicPlans"
+  | "wellnessCheckin"
+  | "importRoster"
+  | "linkClip"
+  | "viewStaffCoverage";
+
+const CAPS: Record<RoleKey, Cap[]> = {
+  director: [
+    "viewFullProfile", "viewMedicalDetail", "viewGrades", "viewAcademicStatus", "viewComplianceDetail", "addObservation",
+    "addTrainingItem", "manageCompliance", "manageTravel", "viewPipeline", "addPipelineNote", "requestTrial", "approvePlans",
+    "importRoster", "linkClip", "viewStaffCoverage", "editRequirements",
+  ],
+  headCoach: [
+    "viewFullProfile", "viewAcademicStatus", "addObservation", "addTrainingItem", "approveTrainingList", "editDepthChart",
+    "publishDepthChart", "manageTravel", "linkClip",
+  ],
+  assistantCoach: ["viewFullProfile", "viewAcademicStatus", "addObservation", "addTrainingItem", "linkClip"],
+  gkCoach: ["viewFullProfile", "viewAcademicStatus", "addObservation", "addTrainingItem", "approvePlans", "linkClip"],
+  performance: ["viewFullProfile", "viewMedicalDetail", "viewAcademicStatus", "addObservation", "addTrainingItem", "setLoadLimits", "approveAlerts"],
+  idp: ["viewFullProfile", "viewAcademicStatus", "addObservation", "addTrainingItem", "approvePlans", "linkClip"],
+  medical: ["viewMedicalDetail", "addTrainingItem", "logInjury", "advanceRtp", "approveAlerts"],
+  education: ["viewGrades", "viewAcademicStatus", "approveAcademicPlans", "addObservation"],
+  admin: ["viewComplianceDetail", "manageCompliance", "editRequirements", "manageTravel", "importRoster"],
+  scout: ["viewPipeline", "addPipelineNote"],
+  parent: ["viewAcademicStatus"],
+  player: ["wellnessCheckin"],
+};
+
+export function can(role: RoleKey, cap: Cap): boolean {
+  return CAPS[role].includes(cap);
+}
+
+/** Corners a role may add items or observations for. Empty means the role cannot add. */
+export function allowedCorners(role: RoleKey): Corner[] {
+  switch (role) {
+    case "headCoach":
+    case "director":
+      return ["technical", "tactical", "physical", "psychological"];
+    case "assistantCoach":
+      return ["technical", "tactical", "psychological"];
+    case "gkCoach":
+    case "idp":
+      return ["technical", "tactical"];
+    case "performance":
+    case "medical":
+      return ["physical"];
+    case "education":
+      return ["psychological"];
+    default:
+      return [];
+  }
+}
+
+/** Roles that only ever work with one team. The team switcher is locked for them. */
+export function lockedTeam(role: RoleKey, db: Dataset): TeamKey | null {
+  const def = ROLE_BY_KEY[role];
+  if (def.team) return def.team;
+  if (role === "parent" || role === "player") return db.players.find((p) => p.id === db.demoPlayerId)?.team ?? null;
+  return null;
+}
+
+/** Players this role is allowed to see at all (before the team switcher is applied). */
+export function playersForRole(role: RoleKey, db: Dataset): Player[] {
+  const def = ROLE_BY_KEY[role];
+  switch (role) {
+    case "headCoach":
+    case "assistantCoach":
+      return db.players.filter((p) => p.team === def.team || p.playingUpTo === def.team);
+    case "gkCoach":
+      return db.players.filter((p) => p.position === "GK");
+    case "idp":
+      return db.players.filter((p) => p.idpAssigned);
+    case "scout":
+      return [];
+    case "parent":
+    case "player":
+      return db.players.filter((p) => p.id === db.demoPlayerId);
+    default:
+      return db.players;
+  }
+}
+
+export function canSeePlayer(role: RoleKey, db: Dataset, playerId: string): boolean {
+  return playersForRole(role, db).some((p) => p.id === playerId);
+}
+
+export interface NavItem {
+  href: string;
+  label: string;
+  icon: string;
+}
+
+const NAV: Record<string, NavItem> = {
+  dashboard: { href: "/", label: "Dashboard", icon: "LayoutDashboard" },
+  players: { href: "/players", label: "Players", icon: "Users" },
+  log: { href: "/log", label: "Voice note", icon: "Mic" },
+  staffBoard: { href: "/staff-board", label: "Staff board", icon: "ClipboardList" },
+  film: { href: "/film", label: "Film", icon: "Film" },
+  depth: { href: "/depth-chart", label: "Depth chart", icon: "Network" },
+  travel: { href: "/travel", label: "Travel", icon: "Bus" },
+  health: { href: "/health", label: "Health and load", icon: "HeartPulse" },
+  compliance: { href: "/compliance", label: "Compliance", icon: "ShieldCheck" },
+  academics: { href: "/academics", label: "Academics", icon: "GraduationCap" },
+  pipeline: { href: "/pipeline", label: "Pipeline", icon: "GitBranch" },
+  reports: { href: "/reports", label: "Reports", icon: "FileText" },
+  reminders: { href: "/reminders", label: "Reminders", icon: "Bell" },
+  wellness: { href: "/wellness", label: "Wellness check-in", icon: "Activity" },
+  settings: { href: "/settings", label: "Settings", icon: "Settings" },
+};
+
+const NAV_BY_ROLE: Record<RoleKey, string[]> = {
+  director: ["dashboard", "players", "log", "staffBoard", "film", "depth", "travel", "health", "compliance", "academics", "pipeline", "reports", "reminders", "settings"],
+  headCoach: ["dashboard", "players", "log", "staffBoard", "film", "depth", "travel", "health", "academics", "reports", "reminders", "settings"],
+  assistantCoach: ["dashboard", "players", "log", "staffBoard", "film", "depth", "health", "academics", "reminders", "settings"],
+  gkCoach: ["dashboard", "players", "log", "staffBoard", "film", "health", "reminders", "settings"],
+  performance: ["dashboard", "players", "staffBoard", "depth", "health", "reminders", "settings"],
+  idp: ["dashboard", "players", "log", "staffBoard", "film", "reminders", "settings"],
+  medical: ["dashboard", "players", "staffBoard", "health", "travel", "reminders", "settings"],
+  education: ["dashboard", "players", "academics", "travel", "reminders", "settings"],
+  admin: ["dashboard", "compliance", "travel", "reminders", "settings"],
+  scout: ["dashboard", "pipeline", "reminders", "settings"],
+  parent: ["dashboard", "reports", "reminders"],
+  player: ["dashboard", "players", "film", "wellness", "reminders"],
+};
+
+export function navFor(role: RoleKey, db?: Dataset): NavItem[] {
+  return NAV_BY_ROLE[role].map((k) => {
+    const item = NAV[k];
+    if (db && role === "parent" && k === "reports") return { ...item, href: `/report/${db.demoPlayerId}`, label: "Monthly report" };
+    if (db && role === "player" && k === "players") return { ...item, href: `/players/${db.demoPlayerId}`, label: "My goals" };
+    if (role === "player" && k === "film") return { ...item, label: "My clips" };
+    return item;
+  });
+}
+
+/** True when the role may open a route. Used by the shell to show a "No access" state. */
+export function canOpen(role: RoleKey, pathname: string, db: Dataset): boolean {
+  if (pathname === "/") return true;
+  const allowed = navFor(role, db).map((n) => n.href);
+  const base = "/" + pathname.split("/")[1];
+  if (base === "/report") {
+    if (role === "parent") return pathname === `/report/${db.demoPlayerId}`;
+    return can(role, "viewFullProfile") || role === "director";
+  }
+  if (base === "/players" && pathname !== "/players") {
+    const id = pathname.split("/")[2];
+    if (role === "player") return id === db.demoPlayerId;
+    return allowed.includes("/players") && canSeePlayer(role, db, id);
+  }
+  if (base === "/settings") return allowed.includes("/settings") && (pathname !== "/settings/import" || can(role, "importRoster"));
+  return allowed.some((h) => h === base || h.startsWith(base + "/"));
+}
