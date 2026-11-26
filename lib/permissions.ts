@@ -15,13 +15,14 @@ export interface RoleDef {
 /** Order used in the "View as" switcher. Mirrors the permissions matrix in the README. */
 export const ROLES: RoleDef[] = [
   { key: "director", label: "Academy Director", staffId: "s-perez", adds: "Pathway notes", sees: "Everything", approves: "Plans, staff access" },
-  { key: "headCoach", label: "Head Coach", staffId: "s-childress", team: "U16", adds: "Everything for own team", sees: "Full profiles, own team", approves: "Final weekly training list, depth chart" },
-  { key: "assistantCoach", label: "Assistant Coach", staffId: "s-bell", team: "U16", adds: "Technical, tactical, psychological", sees: "Full profiles, own team", approves: "No" },
+  { key: "headCoach", label: "Head Coach", staffId: "s-covino", team: "U15", adds: "Everything for own team", sees: "Full profiles, own team", approves: "Final weekly training list, depth chart" },
+  { key: "assistantCoach", label: "Assistant Coach", staffId: "s-mcilroy", team: "U15", adds: "Technical, tactical, psychological", sees: "Full profiles, own team", approves: "No" },
   { key: "gkCoach", label: "Goalkeeper Coach", staffId: "s-schultze", adds: "GK items, GKs only", sees: "GK profiles, all teams", approves: "GK focus areas" },
-  { key: "performance", label: "Performance Coach", staffId: "s-marinelli", adds: "Load, growth, wellness", sees: "Full profiles", approves: "Load limits (override training items)" },
+  { key: "performance", label: "Performance Coach", staffId: "s-miller", adds: "Load, growth, wellness", sees: "Full profiles", approves: "Load limits (override training items)" },
   { key: "idp", label: "IDP Coach", staffId: "s-sample-idp", adds: "Individual session goals", sees: "Assigned players", approves: "Own IDP plans" },
   { key: "medical", label: "Medical", staffId: "s-franklin", adds: "Injuries, return to play", sees: "Full medical", approves: "Return-to-play stages" },
   { key: "education", label: "Player Welfare and Education", staffId: "s-lathan", adds: "Academics, welfare notes", sees: "Grades, all players", approves: "Academic support plans" },
+  { key: "psychologist", label: "Psychologist", staffId: "s-lazaro", adds: "Welfare check-ins", sees: "Welfare notes, all players", approves: "Welfare follow-ups" },
   { key: "admin", label: "Admin", staffId: "s-fouch", adds: "Compliance items", sees: "Compliance, travel", approves: "Requirement rules" },
   { key: "scout", label: "Scout", staffId: "s-lynch", adds: "Pipeline notes", sees: "Pipeline", approves: "No" },
   { key: "parent", label: "Parent", adds: "Nothing", sees: "Own child: report, status only", approves: "No" },
@@ -56,24 +57,30 @@ export type Cap =
   | "wellnessCheckin"
   | "importRoster"
   | "linkClip"
-  | "viewStaffCoverage";
+  | "viewStaffCoverage"
+  | "viewWelfare" // welfare check-in notes
+  | "addWelfare"
+  | "editMethodology"
+  | "markAttendance"
+  | "editMatchReport";
 
 const CAPS: Record<RoleKey, Cap[]> = {
   director: [
     "viewFullProfile", "viewMedicalDetail", "viewGrades", "viewAcademicStatus", "viewComplianceDetail", "addObservation",
     "addTrainingItem", "manageCompliance", "manageTravel", "viewPipeline", "addPipelineNote", "requestTrial", "approvePlans",
-    "importRoster", "linkClip", "viewStaffCoverage", "editRequirements",
+    "importRoster", "linkClip", "viewStaffCoverage", "editRequirements", "viewWelfare", "editMethodology", "markAttendance",
   ],
   headCoach: [
     "viewFullProfile", "viewAcademicStatus", "addObservation", "addTrainingItem", "approveTrainingList", "editDepthChart",
-    "publishDepthChart", "manageTravel", "linkClip",
+    "publishDepthChart", "manageTravel", "linkClip", "markAttendance", "editMatchReport",
   ],
-  assistantCoach: ["viewFullProfile", "viewAcademicStatus", "addObservation", "addTrainingItem", "linkClip"],
+  assistantCoach: ["viewFullProfile", "viewAcademicStatus", "addObservation", "addTrainingItem", "linkClip", "markAttendance"],
   gkCoach: ["viewFullProfile", "viewAcademicStatus", "addObservation", "addTrainingItem", "approvePlans", "linkClip"],
   performance: ["viewFullProfile", "viewMedicalDetail", "viewAcademicStatus", "addObservation", "addTrainingItem", "setLoadLimits", "approveAlerts"],
   idp: ["viewFullProfile", "viewAcademicStatus", "addObservation", "addTrainingItem", "approvePlans", "linkClip"],
   medical: ["viewMedicalDetail", "addTrainingItem", "logInjury", "advanceRtp", "approveAlerts"],
-  education: ["viewGrades", "viewAcademicStatus", "approveAcademicPlans", "addObservation"],
+  education: ["viewGrades", "viewAcademicStatus", "approveAcademicPlans", "addObservation", "viewWelfare", "addWelfare"],
+  psychologist: ["viewAcademicStatus", "addObservation", "viewWelfare", "addWelfare"],
   admin: ["viewComplianceDetail", "manageCompliance", "editRequirements", "manageTravel", "importRoster"],
   scout: ["viewPipeline", "addPipelineNote"],
   parent: ["viewAcademicStatus"],
@@ -99,6 +106,7 @@ export function allowedCorners(role: RoleKey): Corner[] {
     case "medical":
       return ["physical"];
     case "education":
+    case "psychologist":
       return ["psychological"];
     default:
       return [];
@@ -147,6 +155,11 @@ export interface NavItem {
 const NAV: Record<string, NavItem> = {
   dashboard: { href: "/", label: "Dashboard", icon: "LayoutDashboard" },
   players: { href: "/players", label: "Players", icon: "Users" },
+  methodology: { href: "/methodology", label: "Methodology", icon: "BookOpen" },
+  calendar: { href: "/calendar", label: "Calendar", icon: "CalendarDays" },
+  matches: { href: "/matches", label: "Matches", icon: "Trophy" },
+  progression: { href: "/progression", label: "Progression", icon: "TrendingUp" },
+  pilot: { href: "/pilot", label: "Pilot plan", icon: "Rocket" },
   log: { href: "/log", label: "Voice note", icon: "Mic" },
   staffBoard: { href: "/staff-board", label: "Staff board", icon: "ClipboardList" },
   film: { href: "/film", label: "Film", icon: "Film" },
@@ -158,24 +171,38 @@ const NAV: Record<string, NavItem> = {
   pipeline: { href: "/pipeline", label: "Pipeline", icon: "GitBranch" },
   reports: { href: "/reports", label: "Reports", icon: "FileText" },
   reminders: { href: "/reminders", label: "Reminders", icon: "Bell" },
-  wellness: { href: "/wellness", label: "Wellness check-in", icon: "Activity" },
+  wellness: { href: "/checkin", label: "Daily check-in", icon: "Activity" },
   settings: { href: "/settings", label: "Settings", icon: "Settings" },
 };
 
 const NAV_BY_ROLE: Record<RoleKey, string[]> = {
-  director: ["dashboard", "players", "log", "staffBoard", "film", "depth", "travel", "health", "compliance", "academics", "pipeline", "reports", "reminders", "settings"],
-  headCoach: ["dashboard", "players", "log", "staffBoard", "film", "depth", "travel", "health", "academics", "reports", "reminders", "settings"],
-  assistantCoach: ["dashboard", "players", "log", "staffBoard", "film", "depth", "health", "academics", "reminders", "settings"],
-  gkCoach: ["dashboard", "players", "log", "staffBoard", "film", "health", "reminders", "settings"],
-  performance: ["dashboard", "players", "staffBoard", "depth", "health", "reminders", "settings"],
-  idp: ["dashboard", "players", "log", "staffBoard", "film", "reminders", "settings"],
-  medical: ["dashboard", "players", "staffBoard", "health", "travel", "reminders", "settings"],
-  education: ["dashboard", "players", "academics", "travel", "reminders", "settings"],
-  admin: ["dashboard", "compliance", "travel", "reminders", "settings"],
-  scout: ["dashboard", "pipeline", "reminders", "settings"],
+  director: ["dashboard", "methodology", "calendar", "players", "log", "staffBoard", "film", "depth", "matches", "progression", "travel", "health", "compliance", "academics", "pipeline", "reports", "reminders", "pilot", "settings"],
+  headCoach: ["dashboard", "methodology", "calendar", "players", "log", "staffBoard", "film", "depth", "matches", "progression", "travel", "health", "academics", "reports", "reminders", "settings"],
+  assistantCoach: ["dashboard", "methodology", "calendar", "players", "log", "staffBoard", "film", "depth", "matches", "health", "academics", "reminders", "settings"],
+  gkCoach: ["dashboard", "methodology", "calendar", "players", "log", "staffBoard", "film", "matches", "health", "reminders", "settings"],
+  performance: ["dashboard", "methodology", "calendar", "players", "staffBoard", "depth", "matches", "health", "reminders", "settings"],
+  idp: ["dashboard", "methodology", "calendar", "players", "log", "staffBoard", "film", "reminders", "settings"],
+  medical: ["dashboard", "calendar", "players", "staffBoard", "health", "travel", "reminders", "settings"],
+  education: ["dashboard", "calendar", "players", "academics", "progression", "travel", "reminders", "settings"],
+  psychologist: ["dashboard", "calendar", "players", "reminders", "settings"],
+  admin: ["dashboard", "calendar", "compliance", "travel", "reminders", "settings"],
+  scout: ["dashboard", "pipeline", "progression", "reminders", "settings"],
   parent: ["dashboard", "reports", "reminders"],
   player: ["dashboard", "players", "film", "wellness", "reminders"],
 };
+
+/** The 5 items shown in the mobile bottom tab bar, in order. Everything else sits under "More". */
+export function tabBarFor(role: RoleKey, db?: Dataset): NavItem[] {
+  const all = navFor(role, db);
+  const preferred = ["/", "/log", "/calendar", "/players", "/reminders", "/checkin", "/health", "/compliance", "/academics", "/pipeline", "/travel"];
+  const picked: NavItem[] = [];
+  for (const href of preferred) {
+    const item = all.find((n) => n.href === href || (href === "/players" && n.href.startsWith("/players/")));
+    if (item && picked.length < 5 && !picked.includes(item)) picked.push(item);
+  }
+  for (const item of all) if (picked.length < 5 && !picked.includes(item)) picked.push(item);
+  return picked;
+}
 
 export function navFor(role: RoleKey, db?: Dataset): NavItem[] {
   return NAV_BY_ROLE[role].map((k) => {
@@ -189,7 +216,7 @@ export function navFor(role: RoleKey, db?: Dataset): NavItem[] {
 
 /** True when the role may open a route. Used by the shell to show a "No access" state. */
 export function canOpen(role: RoleKey, pathname: string, db: Dataset): boolean {
-  if (pathname === "/") return true;
+  if (pathname === "/" || pathname === "/privacy" || pathname === "/pilot") return true;
   const allowed = navFor(role, db).map((n) => n.href);
   const base = "/" + pathname.split("/")[1];
   if (base === "/report") {

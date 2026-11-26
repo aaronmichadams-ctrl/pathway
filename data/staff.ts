@@ -44,7 +44,7 @@ export const STAFF: Staff[] = [
   { id: "s-gookins", name: "Kyle Gookins", title: "Academy Scout", group: "Scouting", role: "scout" },
   // Support
   { id: "s-lopez", name: "Brayn Lopez", title: "Equipment Manager", group: "Support", role: "admin" },
-  { id: "s-lazaro", name: "Cristina Lazaro", title: "Psychologist", group: "Support", role: "education" },
+  { id: "s-lazaro", name: "Cristina Lazaro", title: "Psychologist", group: "Support", role: "psychologist" },
   // Fictional records
   { id: "s-sample-idp", name: "Dario Whitlock", title: "IDP Coach", group: "Coaching", role: "idp", sample: true },
   { id: "s-sample-coach", name: "Renata Okafor", title: "Volunteer Assistant Coach", group: "Coaching", role: "assistantCoach", team: "U13", sample: true },

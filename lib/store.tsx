@@ -5,6 +5,7 @@ import { buildDataset } from "@/data/generate";
 import type { Dataset, ImportedRow, Player, ReminderType, RoleKey, TeamKey } from "@/data/types";
 import { REMINDER_LABEL } from "@/data/types";
 import { startOfToday } from "./dates";
+import { ShellSkeleton } from "@/components/shell/ShellSkeleton";
 import { lockedTeam, playersForRole, ROLE_BY_KEY } from "./permissions";
 
 export type TeamFilter = TeamKey | "All";
@@ -43,6 +44,11 @@ interface AppState {
   setTourStep: (n: number | null) => void;
   importRoster: (rows: ImportedRow[]) => void;
   resetRoster: () => void;
+  /** Restore the seeded state: data, role, team, reminders and read notifications. */
+  resetDemo: () => void;
+  /** Notification ids the viewer has marked as read */
+  readNotifications: string[];
+  markNotificationsRead: (ids: string[]) => void;
 }
 
 const Ctx = createContext<AppState | null>(null);
@@ -70,6 +76,7 @@ export function AppProvider({ children }: { children: React.ReactNode }) {
   const [toasts, setToasts] = useState<Toast[]>([]);
   const [reminderSettings, setReminderSettings] = useState(DEFAULT_REMINDERS);
   const [tourStep, setTourStep] = useState<number | null>(null);
+  const [readNotifications, setReadNotifications] = useState<string[]>([]);
 
   useEffect(() => {
     // eslint-disable-next-line react-hooks/set-state-in-effect -- one-time client-only initialisation
@@ -87,8 +94,6 @@ export function AppProvider({ children }: { children: React.ReactNode }) {
     },
     [dismissToast],
   );
-
-  const setRole = useCallback((r: RoleKey) => setRoleState(r), []);
 
   const importRoster = useCallback(
     (rows: ImportedRow[]) => {
@@ -110,6 +115,20 @@ export function AppProvider({ children }: { children: React.ReactNode }) {
     setDb(buildDataset(startOfToday()));
   }, []);
 
+  const resetDemo = useCallback(() => {
+    setDb(buildDataset(startOfToday(), readRoster()));
+    setRoleState("director");
+    setTeam("All");
+    setReminderSettings(DEFAULT_REMINDERS);
+    setReadNotifications([]);
+    setTourStep(null);
+  }, []);
+  const markNotificationsRead = useCallback((ids: string[]) => setReadNotifications((r) => [...new Set([...r, ...ids])]), []);
+  const setRoleAndClear = useCallback((r: RoleKey) => {
+    setRoleState(r);
+    setReadNotifications([]);
+  }, []);
+
   const value = useMemo<AppState | null>(() => {
     if (!db) return null;
     const def = ROLE_BY_KEY[role];
@@ -128,7 +147,7 @@ export function AppProvider({ children }: { children: React.ReactNode }) {
       db,
       update,
       role,
-      setRole,
+      setRole: setRoleAndClear,
       persona,
       team: effective,
       setTeam,
@@ -143,16 +162,13 @@ export function AppProvider({ children }: { children: React.ReactNode }) {
       setTourStep,
       importRoster,
       resetRoster,
+      resetDemo,
+      readNotifications,
+      markNotificationsRead,
     };
-  }, [db, role, team, toasts, reminderSettings, tourStep, update, setRole, toast, dismissToast, importRoster, resetRoster]);
+  }, [db, role, team, toasts, reminderSettings, tourStep, readNotifications, update, setRoleAndClear, toast, dismissToast, importRoster, resetRoster, resetDemo, markNotificationsRead]);
 
-  if (!value) {
-    return (
-      <div className="flex min-h-screen items-center justify-center bg-bg text-muted" role="status" aria-live="polite">
-        <span className="font-display text-lg">Loading Pathway</span>
-      </div>
-    );
-  }
+  if (!value) return <ShellSkeleton />;
   return <Ctx.Provider value={value}>{children}</Ctx.Provider>;
 }
 

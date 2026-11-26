@@ -1,5 +1,11 @@
 import { addDays, daysUntil18, isoIn, toIso } from "@/lib/dates";
 import { makeRng, type Rng } from "@/lib/rng";
+import { buildAttendance, buildMatches, buildProgression, buildSessions, buildWelfare, OPPONENTS } from "./extras";
+import {
+  applyHeroBody, applyHeroIdentity, heroAcademics, heroAlert, heroFocusAreas, heroObservations, heroReport, heroTrainingItems,
+  HERO_NAME, HERO_NUMBER, HERO_SEED_INDEX, HERO_TEAM,
+} from "./hero";
+import { principleFor, SEED_PRINCIPLES, seedCurriculum } from "./principles";
 import { STAFF } from "./staff";
 import {
   LINE_OF,
@@ -7,6 +13,8 @@ import {
   TEAMS,
   type AcademicRecord,
   type AlertReason,
+  type Attendance,
+  type Session,
   type Clip,
   type ClipSource,
   type ComplianceItem,
@@ -30,7 +38,6 @@ import {
   type Reminder,
   type Requirement,
   type RoleKey,
-  type Session,
   type Staff,
   type TeamKey,
   type TimetableSlot,
@@ -222,7 +229,6 @@ const CLIP_TITLES = [
 
 const CLIP_SOURCES: ClipSource[] = ["Hudl", "Veo", "Hudl", "Sport Session Planner", "Veo", "Upload"];
 
-const OPPONENTS = ["Queen City Academy", "Music City SC Academy", "Gulf Coast FC Academy", "Triangle United", "Low Country SC", "Bluegrass FC Academy"];
 const VENUES = ["Charlotte, NC", "Nashville, TN", "Tampa, FL", "Raleigh, NC", "Charleston, SC", "Lexington, KY"];
 
 const INJURIES = [
@@ -335,6 +341,15 @@ function sampleSeeds(): Seed[] {
       seeds.push({ name, team, position, number: position === "GK" && i === 0 ? 1 : numbers[i] });
     }
   }
+  // The hero of the demo storyline replaces the first-choice U15 defensive midfielder.
+  const u15 = seeds.filter((x) => x.team === HERO_TEAM);
+  const slot = u15[HERO_SEED_INDEX];
+  if (slot) {
+    const clash = u15.find((x) => x !== slot && x.number === HERO_NUMBER);
+    if (clash) clash.number = slot.number;
+    slot.name = HERO_NAME;
+    slot.number = HERO_NUMBER;
+  }
   return seeds;
 }
 
@@ -428,10 +443,13 @@ function buildPlayers(today: Date, seeds: Seed[], imported: boolean): Player[] {
     });
   }
 
+  const hero = imported ? undefined : players.find((p) => p.name === HERO_NAME && p.team === HERO_TEAM);
+  if (hero) hero.hero = true;
+
   // Scripted states so the story is consistent on every page.
   for (const team of TEAMS) {
     const rng = makeRng(`states-${team}`);
-    const squad = players.filter((p) => p.team === team);
+    const squad = players.filter((p) => p.team === team && !p.hero);
     if (squad.length === 0) continue;
     const firstOf = (pos: Position, n = 0) => squad.filter((p) => p.position === pos)[n];
     const free = () => rng.shuffle(squad.filter((p) => p.status === "available" && !p.growthPhase && !p.playingUpTo));
@@ -481,6 +499,13 @@ function buildPlayers(today: Date, seeds: Seed[], imported: boolean): Player[] {
     setBirthday(u18[7], -52);
   }
 
+  if (hero) applyHeroIdentity(hero, today);
+  // A few U15 players have gone two weeks without a note (used by Ask Pathway).
+  if (!imported) {
+    const quiet = players.filter((p) => p.team === "U15" && !p.hero && p.status === "available");
+    [quiet[3], quiet[8], quiet[12]].forEach((p, i) => p && (p.lastLoggedDaysAgo = 15 + i * 2));
+  }
+
   // Physical data
   for (const p of players) {
     const rng = makeRng(`body-${p.id}`);
@@ -524,9 +549,11 @@ function buildPlayers(today: Date, seeds: Seed[], imported: boolean): Player[] {
         sleep: Math.max(1, rng.int(3, 5) - dip),
         soreness: Math.min(5, rng.int(1, 3) + dip * 2),
         mood: Math.max(1, rng.int(3, 5) - dip),
+        energy: Math.max(1, rng.int(3, 5) - dip),
       });
     }
   }
+  if (hero) applyHeroBody(hero, today);
   return players;
 }
 
@@ -562,6 +589,10 @@ function buildAlerts(today: Date, players: Player[]): PreventionAlert[] {
 
   for (const p of players) {
     const rng = makeRng(`alert-${p.id}`);
+    if (p.hero) {
+      alerts.push(heroAlert(today));
+      continue;
+    }
     if (p.growthPhase) {
       add(
         p,
@@ -621,6 +652,10 @@ function authorsFor(p: Player) {
 function buildObservations(today: Date, players: Player[]): Observation[] {
   const out: Observation[] = [];
   for (const p of players) {
+    if (p.hero) {
+      out.push(...heroObservations(today));
+      continue;
+    }
     const rng = makeRng(`obs-${p.id}`);
     const { hc, ac } = authorsFor(p);
     const pool = p.position === "GK" ? [...OBS_GK, ...OBS_OUTFIELD.filter((o) => o.corner === "psychological")] : OBS_OUTFIELD;
@@ -642,6 +677,7 @@ function buildObservations(today: Date, players: Player[]): Observation[] {
         sentiment: t.sentiment,
         text: t.text,
         date: isoIn(-day, today),
+        principleId: principleFor(t.text),
       });
       day += rng.int(2, 6);
     });
@@ -668,6 +704,10 @@ function buildObservations(today: Date, players: Player[]): Observation[] {
 function buildFocusAreas(players: Player[]): FocusArea[] {
   const out: FocusArea[] = [];
   for (const p of players) {
+    if (p.hero) {
+      out.push(...heroFocusAreas());
+      continue;
+    }
     const rng = makeRng(`focus-${p.id}`);
     const { hc, ac } = authorsFor(p);
     const corners = rng.shuffle(["technical", "tactical", "physical", "psychological"] as Corner[]).slice(0, 3);
@@ -696,6 +736,7 @@ function buildFocusAreas(players: Player[]): FocusArea[] {
         ownerId: owner.id,
         ownerName: owner.name,
         progress: rng.int(20, 90),
+        principleId: principleFor(t.title),
         approved: p.planUpdatedDaysAgo < 30,
       });
     });
@@ -730,6 +771,21 @@ function buildClips(today: Date, players: Player[], focusAreas: FocusArea[]): Cl
       });
     });
   }
+  // Marcus has three fixed clips, linked to his focus areas.
+  const heroP = players.find((p) => p.hero);
+  if (heroP) {
+    out.forEach((c) => (c.playerIds = c.playerIds.filter((id) => id !== heroP.id)));
+    const fas = focusAreas.filter((f) => f.playerId === heroP.id);
+    const wanted = ["Counter-press after losing the ball", "Midfield rotations in possession", "Small-sided game: playing between lines"];
+    wanted.forEach((title, i) => {
+      const c = out.find((x) => x.team === heroP.team && x.title === title);
+      if (c) {
+        c.playerIds = [heroP.id, ...c.playerIds.slice(0, 1)];
+        c.focusAreaId = fas[i === 0 ? 0 : 1]?.id;
+        c.date = isoIn(-(3 + i * 4), today);
+      }
+    });
+  }
   // Make sure every player has at least one clip.
   for (const p of players) {
     if (!out.some((c) => c.playerIds.includes(p.id))) {
@@ -755,9 +811,11 @@ function buildTrainingItems(players: Player[], focusAreas: FocusArea[], injuries
       note,
       constraint,
       approved: false,
+      principleId: constraint ? undefined : principleFor(note),
     });
 
   for (const p of players) {
+    if (p.hero) continue;
     const rng = makeRng(`items-${p.id}`);
     const { hc, ac } = authorsFor(p);
     const fas = focusAreas.filter((f) => f.playerId === p.id);
@@ -816,6 +874,7 @@ function buildCompliance(today: Date, players: Player[], requirements: Requireme
         }
       }
       if (r.encouraged && status === "overdue") status = "dueSoon";
+      if (p.hero) status = "complete";
       if (r.id === "pa-travel" && consentMissing.has(p.id)) status = "overdue";
       if (r.id === "pl-physical" && physicalOverdue.has(p.id)) status = "overdue";
       if (p.team === "U16" && (r.id === "pa-travel" || r.id === "pl-physical" || r.id === "pl-registration" || r.id === "pa-emergency")) {
@@ -889,7 +948,7 @@ function buildDepth(players: Player[]): Record<TeamKey, DepthChart> {
 function buildTrips(today: Date, players: Player[]): Trip[] {
   const plan: { team: TeamKey; inDays: number; idx: number }[] = [
     { team: "U16", inDays: 5, idx: 0 },
-    { team: "U18", inDays: 9, idx: 1 },
+    { team: "U15", inDays: 9, idx: 1 },
     { team: "U14", inDays: 13, idx: 2 },
   ];
   return plan
@@ -948,51 +1007,9 @@ function buildTrips(today: Date, players: Player[]): Trip[] {
     });
 }
 
-function buildSessions(today: Date, players: Player[]): Session[] {
-  const out: Session[] = [];
-  for (const team of TEAMS) {
-    const size = players.filter((p) => p.team === team).length;
-    if (size === 0) continue;
-    const rng = makeRng(`sessions-${team}`);
-    const time: Record<TeamKey, string> = { U13: "4:30 PM", U14: "4:30 PM", U15: "5:45 PM", U16: "5:45 PM", U18: "10:00 AM" };
-    for (let d = -7; d <= 10; d++) {
-      const date = addDays(today, d);
-      const dow = date.getDay();
-      const iso = toIso(date);
-      const add = (type: Session["type"], title: string, location: string, at = time[team]) => {
-        const past = d < 0;
-        const expected = type === "training" || type === "match" ? Math.max(1, size - 2) : undefined;
-        out.push({
-          id: `ses-${team}-${iso}-${type}`,
-          team,
-          date: iso,
-          time: at,
-          type,
-          title,
-          location,
-          expected: past ? expected : undefined,
-          logged: past && expected ? Math.max(0, expected - rng.pick([0, 0, 1, 2, 4, 6])) : undefined,
-        });
-      };
-      if (dow === 1) add("training", "Training: build-up and playing through pressure", "Training Ground, Field 2");
-      if (dow === 2) {
-        add("training", "Training: pressing and defensive transition", "Training Ground, Field 2");
-        add("gym", "Gym: strength block", "Performance Center", "7:00 PM");
-      }
-      if (dow === 3) {
-        add("studyHall", "Study hall", "Academy classroom", "4:00 PM");
-        add("recovery", "Recovery and individual sessions", "Training Ground, Field 4");
-      }
-      if (dow === 4) add("training", "Training: final third and finishing", "Training Ground, Field 2");
-      if (dow === 5) add("training", "Training: match preparation and set pieces", "Training Ground, Field 1");
-      if (dow === 6) add("match", `Match vs ${OPPONENTS[(TEAMS.indexOf(team) + Math.abs(d)) % OPPONENTS.length]}`, d % 2 === 0 ? "Training Ground, Field 1" : "Away", "11:00 AM");
-    }
-  }
-  return out;
-}
-
 function buildAcademics(players: Player[]): AcademicRecord[] {
   return players.map((p) => {
+    if (p.hero) return heroAcademics();
     const rng = makeRng(`school-${p.id}`);
     const needs = rng.chance(0.14);
     const base = needs ? 2.3 + rng.next() * 0.5 : 3.0 + rng.next() * 0.9;
@@ -1131,6 +1148,7 @@ function buildPipeline(today: Date, players: Player[], injuries: Injury[]) {
 
 function buildReports(today: Date, players: Player[], focusAreas: FocusArea[]): ParentReport[] {
   return players.map((p) => {
+    if (p.hero) return heroReport(today);
     const rng = makeRng(`report-${p.id}`);
     const fas = focusAreas.filter((f) => f.playerId === p.id);
     const roll = rng.next();
@@ -1168,7 +1186,19 @@ function buildReminders(
   reports: ParentReport[],
   trips: Trip[],
   demoPlayerId: string,
+  attendance: Attendance,
+  alerts: PreventionAlert[],
 ): Reminder[] {
+  const weekAgo = isoIn(-7, today);
+  const todayIso = toIso(today);
+  /** Only players who were present at a session in the last 7 days need a note. */
+  const presentRecently = (p: Player) =>
+    p.status !== "injured" &&
+    sessions.some((s) => {
+      if (s.team !== p.team || s.date < weekAgo || s.date >= todayIso || (s.type !== "training" && s.type !== "match")) return false;
+      const mark = attendance[s.id]?.[p.id];
+      return mark !== "excused" && mark !== "unexcused";
+    });
   const out: Reminder[] = [];
   const push = (r: Omit<Reminder, "id" | "done">) => out.push({ ...r, id: `rem-${out.length}`, done: false });
   const coaches: RoleKey[] = ["headCoach", "assistantCoach"];
@@ -1179,6 +1209,7 @@ function buildReminders(
     const lastSession = sessions
       .filter((s) => s.team === team && s.date < toIso(today) && (s.type === "training" || s.type === "match"))
       .sort((a, b) => (a.date < b.date ? 1 : -1))[0];
+    if (lastSession && team === "U15") lastSession.logged = Math.min(lastSession.logged ?? 0, (lastSession.expected ?? 4) - 4);
     if (lastSession && (lastSession.logged ?? 0) < (lastSession.expected ?? 0)) {
       push({
         type: "sessionLog",
@@ -1191,7 +1222,7 @@ function buildReminders(
       });
     }
     squad
-      .filter((p) => p.lastLoggedDaysAgo > 7)
+      .filter((p) => p.lastLoggedDaysAgo > 7 && presentRecently(p))
       .forEach((p) =>
         push({
           type: "notLogged7d",
@@ -1199,7 +1230,7 @@ function buildReminders(
           team,
           playerId: p.id,
           title: `${p.name} has no notes in ${p.lastLoggedDaysAgo} days`,
-          detail: "Add one observation so his plan stays current.",
+          detail: "Present at training this week. Add one observation so his plan stays current.",
           due: isoIn(0, today),
           href: `/players/${p.id}`,
         }),
@@ -1221,6 +1252,21 @@ function buildReminders(
           href: "/health",
         }),
       );
+    alerts
+      .filter((a) => a.status === "open" && (a.reason === "growthRate" || a.reason === "loadSpike" || a.reason === "minutesJump") && squad.some((p) => p.id === a.playerId))
+      .forEach((a) => {
+        const p = squad.find((x) => x.id === a.playerId)!;
+        push({
+          type: "growthAlert",
+          roles: ["performance", "medical"],
+          team,
+          playerId: p.id,
+          title: `${a.severity === "high" ? "High: " : ""}${a.reason === "growthRate" ? "growth" : "load"} alert for ${p.name}`,
+          detail: a.suggestion,
+          due: isoIn(0, today),
+          href: "/health",
+        });
+      });
     squad
       .filter((p) => p.planUpdatedDaysAgo >= 30)
       .forEach((p) =>
@@ -1286,10 +1332,10 @@ function buildReminders(
   const trip = trips[0];
   if (trip) {
     push({
-      type: "parentReport",
+      type: "planReview",
       roles: ["education"],
       team: trip.team,
-      title: `${trip.workRequestsPending} teacher work requests pending for the ${trip.team} trip`,
+      title: `Missing work before travel: ${trip.workRequestsPending} teacher requests pending for the ${trip.team} trip`,
       detail: `${trip.classesMissed} classes missed across the squad. Chase packets before departure.`,
       due: isoIn(2, today),
       href: "/academics",
@@ -1323,13 +1369,15 @@ function buildReminders(
       due: isoIn(0, today),
       href: `/report/${demo.id}`,
     });
-    if (trip && trip.team === demo.team) {
+    const demoTrip = trips.find((t) => t.team === demo.team);
+    if (demoTrip) {
+      const trip = demoTrip;
       push({
         type: "complianceDue",
         roles: ["parent"],
         playerId: demo.id,
-        title: `Away trip ${trip.venue}`,
-        detail: `Departure ${trip.departTime}. Travel consent is on file.`,
+        title: `Consent forms for the ${trip.venue} trip`,
+        detail: `Travel and medical consent is on file. Departure ${trip.departTime}.`,
         due: trip.date,
         href: `/report/${demo.id}`,
       });
@@ -1341,7 +1389,7 @@ function buildReminders(
       title: "Daily wellness check-in",
       detail: "Sleep, soreness and mood. Takes 20 seconds.",
       due: isoIn(0, today),
-      href: "/wellness",
+      href: "/checkin",
     });
     push({
       type: "planReview",
@@ -1366,6 +1414,7 @@ export function buildDataset(today: Date, roster?: ImportedRow[]): Dataset {
   const players = buildPlayers(today, seeds.length ? seeds : sampleSeeds(), imported && seeds.length > 0);
 
   const demo =
+    players.find((p) => p.hero) ??
     players.find((p) => p.team === "U16" && p.position === "CM" && p.growthPhase) ??
     players.find((p) => p.team === "U16" && p.growthPhase) ??
     players.find((p) => p.team === "U16") ??
@@ -1374,10 +1423,37 @@ export function buildDataset(today: Date, roster?: ImportedRow[]): Dataset {
   const requirements = SEED_REQUIREMENTS.map((r) => ({ ...r, blocks: [...r.blocks] }));
   const injuries = buildInjuries(today, players);
   const focusAreas = buildFocusAreas(players);
-  const sessions = buildSessions(today, players);
+  const clips = buildClips(today, players, focusAreas);
   const complianceItems = buildCompliance(today, players, requirements, imported);
   const reports = buildReports(today, players, focusAreas);
   const trips = buildTrips(today, players);
+  const matches = buildMatches(today, players, clips);
+  const sessions = buildSessions(today, players, matches, trips);
+  const attendance = buildAttendance(players, sessions, toIso(today));
+  const alerts = buildAlerts(today, players);
+  const academics = buildAcademics(players);
+  const trainingItems = [...buildTrainingItems(players, focusAreas, injuries), ...(demo.hero ? heroTrainingItems(today) : [])];
+
+  const welfareCheckins = buildWelfare(today, players);
+  const reminders = buildReminders(today, players, sessions, complianceItems, requirements, reports, trips, demo.id, attendance, alerts);
+  welfareCheckins
+    .filter((w) => w.followUp)
+    .forEach((w, i) => {
+      const p = players.find((x) => x.id === w.playerId)!;
+      reminders.push({
+        id: `rem-welfare-${i}`,
+        type: "planReview",
+        roles: ["psychologist", "education"],
+        team: p.team,
+        playerId: p.id,
+        title: `Welfare follow-up: ${p.name}`,
+        detail: "Routine follow-up check-in scheduled.",
+        due: w.followUp!,
+        href: `/players/${p.id}?tab=welfare`,
+        done: false,
+      });
+    });
+  reminders.sort((a, b) => (a.due < b.due ? -1 : 1));
 
   return {
     generatedFor: toIso(today),
@@ -1386,22 +1462,28 @@ export function buildDataset(today: Date, roster?: ImportedRow[]): Dataset {
     staff: STAFF,
     players,
     injuries,
-    alerts: buildAlerts(today, players),
+    alerts,
     observations: buildObservations(today, players),
     focusAreas,
-    clips: buildClips(today, players, focusAreas),
-    trainingItems: buildTrainingItems(players, focusAreas, injuries),
+    clips,
+    trainingItems,
     approvedWeeklyLists: [],
     requirements,
     complianceItems,
     trips,
     sessions,
     depth: buildDepth(players),
-    academics: buildAcademics(players),
+    academics,
     timetable: TIMETABLE,
     ...buildPipeline(today, players, injuries),
-    reminders: buildReminders(today, players, sessions, complianceItems, requirements, reports, trips, demo.id),
+    reminders,
     reports,
+    principles: SEED_PRINCIPLES.map((p) => ({ ...p })),
+    curriculum: seedCurriculum(),
+    attendance,
+    matches,
+    ...buildProgression(today, players, academics),
+    welfareCheckins,
   };
 }
 

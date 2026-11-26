@@ -2,8 +2,9 @@
 
 import { usePathname, useRouter } from "next/navigation";
 import { useEffect, useState } from "react";
-import { ArrowLeft, ArrowRight, X } from "lucide-react";
+import { ArrowLeft, ArrowRight, RotateCcw, X } from "lucide-react";
 import type { Dataset, RoleKey } from "@/data/types";
+import { approveHeroAlert, approveWeeklyList, saveHeroNote } from "@/lib/actions";
 import { ROLE_BY_KEY } from "@/lib/permissions";
 import { useApp } from "@/lib/store";
 import { Button } from "../ui/button";
@@ -13,73 +14,90 @@ export interface TourStep {
   body: string;
   role: RoleKey;
   href: (db: Dataset) => string;
-  /** Matches a data-tour attribute on the page */
-  anchor: string;
+  /** Matches data-tour attributes on the page. The first one found is highlighted. */
+  anchors: string[];
+  /**
+   * Makes sure the actions from earlier steps have happened (idempotent),
+   * so later steps always show the result even if the presenter skipped ahead.
+   */
+  prepare?: (db: Dataset) => Dataset;
 }
+
+const hero = (db: Dataset) => db.demoPlayerId;
 
 export const TOUR_STEPS: TourStep[] = [
   {
     title: "Director dashboard",
-    body: "One view of every age group: who is being logged, whose plan is current, growth-phase flags, compliance and academics. The numbers come from what staff do every day, not from extra data entry.",
+    body: "Javier's Monday morning: who is being logged, whose plan is current, growth-phase flags, compliance and academics across every age group. We will follow one U15 midfielder, Marcus Reed, through the system.",
     role: "director",
     href: () => "/",
-    anchor: "dashboard-kpis",
+    anchors: ["dashboard-kpis"],
+  },
+  {
+    title: "Methodology builder",
+    body: "The game model lives here, owned by the Director of Methodology. This is the principle Marcus is working on: Defending in transition, counter-press within 5 seconds. Every note, focus area and session can link back to it.",
+    role: "director",
+    href: () => "/methodology?principle=p-counterpress",
+    anchors: ["methodology-principle", "methodology-model"],
   },
   {
     title: "Coach voice note",
-    body: "After training the coach holds one button and talks for a minute. Pathway turns the note into tagged observations per player. The coach edits, confirms and is done before leaving the field.",
+    body: "After U15 training Steven Covino holds one button and talks. Hold the record button, release, then confirm. If you skip it, the tour saves the note for you: \"Marcus was brave on the ball today, still drifting central when we lose it.\"",
     role: "headCoach",
     href: () => "/log",
-    anchor: "record",
+    anchors: ["record"],
   },
   {
-    title: "Player profile",
-    body: "Everything about one player in one place: development plan, observations from every staff member, film, load, academics and compliance. Each role sees only the tabs it should.",
+    title: "Marcus's profile",
+    body: "The note is now on Marcus's timeline, split into two observations and linked to the Defending in transition principle. Nobody typed anything.",
     role: "headCoach",
-    href: (db) => `/players/${db.demoPlayerId}`,
-    anchor: "profile-tabs",
+    href: (db) => `/players/${hero(db)}?tab=observations`,
+    anchors: ["profile-observations", "profile-tabs"],
+    prepare: saveHeroNote,
   },
   {
     title: "Staff board",
-    body: "Every department raises what this player needs this week. Load limits from Performance and Medical sit on top as constraints, and the Head Coach approves the final list.",
+    body: "Every department's input on Marcus in one place: Covino, McIlroy, Performance, the IDP coach and the Director. The sprint load limit sits on top as a constraint, and the Head Coach approves the weekly list.",
     role: "headCoach",
-    href: (db) => `/staff-board?player=${db.demoPlayerId}`,
-    anchor: "weekly-list",
+    href: (db) => `/staff-board?player=${hero(db)}`,
+    anchors: ["weekly-list"],
+  },
+  {
+    title: "Health and load",
+    body: "Ashton Miller sees a high alert for Marcus: rapid growth plus a sprint load spike, with a suggested 60 minute cap. It is a suggestion only. Approve it here, or the tour approves it when you move on.",
+    role: "performance",
+    href: () => "/health",
+    anchors: ["hero-alert", "alerts"],
+    prepare: (db) => approveWeeklyList(db, hero(db)),
   },
   {
     title: "Depth chart",
-    body: "Availability is live. Injured players are locked out, minutes caps and players playing up are flagged, and the XI updates when the formation changes. Drag to reorder, then publish to staff.",
+    body: "Back with the Head Coach, Marcus is still the first-choice DM but now carries an orange 60 minute cap. Nobody picks a team off an out-of-date list.",
     role: "headCoach",
     href: () => "/depth-chart",
-    anchor: "pitch",
-  },
-  {
-    title: "Health alert",
-    body: "Prevention alerts explain why they fired: growth rate, load spike, wellness trend. They are suggestions only. Performance and Medical staff approve every change.",
-    role: "performance",
-    href: () => "/health",
-    anchor: "alerts",
-  },
-  {
-    title: "Academics",
-    body: "Stewart Lathan sees school status next to the football calendar: who needs support, missing work linked to travel days, and teacher work requests before each trip. Coaches only see on track or needs support.",
-    role: "education",
-    href: () => "/academics",
-    anchor: "academics-kpis",
+    anchors: ["hero-depth", "pitch"],
+    prepare: approveHeroAlert,
   },
   {
     title: "Parent report",
-    body: "Once a month families get a plain-language summary on their phone: focus areas, progress, clips and a friendly note on growth and load. Parents only ever see their own child.",
+    body: "Marcus's parent gets the plain-language version on a phone: he is in a growth phase, his load is lighter for now, here are his three focus areas and clips. A parent only ever sees their own child.",
     role: "parent",
-    href: (db) => `/report/${db.demoPlayerId}`,
-    anchor: "report-summary",
+    href: (db) => `/report/${hero(db)}`,
+    anchors: ["report-summary"],
+  },
+  {
+    title: "Pilot plan",
+    body: "The next step: U15 and U16 for 10 weeks, with clear success measures and a small weekly time ask from staff.",
+    role: "director",
+    href: () => "/pilot",
+    anchors: ["pilot-next", "pilot-scope"],
   },
 ];
 
 type Rect = { top: number; left: number; width: number; height: number };
 
 export function TourOverlay() {
-  const { tourStep, setTourStep, setRole, db } = useApp();
+  const { tourStep, setTourStep, setRole, db, update, resetDemo, toast } = useApp();
   const router = useRouter();
   const pathname = usePathname();
   const [rect, setRect] = useState<Rect | null>(null);
@@ -87,7 +105,9 @@ export function TourOverlay() {
 
   // Switch role and route when the step changes.
   useEffect(() => {
-    if (!step) return;
+    if (!step || tourStep === null) return;
+    // Apply the actions of this and every earlier step, so the story is always consistent.
+    update((d) => TOUR_STEPS.slice(0, tourStep + 1).reduce((acc, s) => (s.prepare ? s.prepare(acc) : acc), d));
     setRole(step.role);
     router.push(step.href(db));
     // eslint-disable-next-line react-hooks/exhaustive-deps
@@ -98,7 +118,7 @@ export function TourOverlay() {
     if (!step) return;
     let scrolled = false;
     const measure = () => {
-      const el = document.querySelector<HTMLElement>(`[data-tour="${step.anchor}"]`);
+      const el = step.anchors.map((a) => document.querySelector<HTMLElement>(`[data-tour="${a}"]`)).find(Boolean);
       if (!el) {
         setRect(null);
         return;
@@ -142,7 +162,7 @@ export function TourOverlay() {
       <div
         role="dialog"
         aria-label={`Demo tour, step ${tourStep + 1} of ${TOUR_STEPS.length}`}
-        className="fixed inset-x-3 bottom-3 z-[65] mx-auto max-w-xl rounded-xl border border-accent/60 bg-surface p-4 shadow-2xl"
+        className="fixed inset-x-3 bottom-[4.5rem] z-[65] md:bottom-3 mx-auto max-w-xl rounded-xl border border-accent/60 bg-surface p-4 shadow-2xl"
       >
         <div className="flex items-start justify-between gap-3">
           <div>
@@ -162,7 +182,20 @@ export function TourOverlay() {
               <span key={i} className={`h-1.5 w-5 rounded-full ${i <= tourStep ? "bg-accent" : "bg-line"}`} />
             ))}
           </div>
-          <div className="flex gap-2">
+          <div className="flex flex-wrap justify-end gap-2">
+            {last ? (
+              <Button
+                variant="outline"
+                size="sm"
+                onClick={() => {
+                  resetDemo();
+                  router.push("/");
+                  toast("Demo reset to the seeded state.", "info");
+                }}
+              >
+                <RotateCcw /> Reset demo
+              </Button>
+            ) : null}
             <Button variant="outline" size="sm" disabled={tourStep === 0} onClick={() => setTourStep(tourStep - 1)}>
               <ArrowLeft /> Back
             </Button>

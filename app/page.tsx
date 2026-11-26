@@ -21,6 +21,7 @@ export default function DashboardPage() {
     performance: <HealthDashboard />,
     medical: <HealthDashboard />,
     education: <EducationDashboard />,
+    psychologist: <EducationDashboard />,
     admin: <AdminDashboard />,
     scout: <ScoutDashboard />,
     parent: <ParentDashboard />,

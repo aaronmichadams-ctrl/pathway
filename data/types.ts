@@ -30,6 +30,7 @@ export type RoleKey =
   | "idp"
   | "medical"
   | "education"
+  | "psychologist"
   | "admin"
   | "scout"
   | "parent"
@@ -77,6 +78,9 @@ export interface WellnessEntry {
   sleep: number;
   soreness: number;
   mood: number;
+  /** Added by the player check-in at /checkin */
+  energy?: number;
+  note?: string;
 }
 
 export interface Player {
@@ -111,6 +115,8 @@ export interface Player {
   lastLoggedDaysAgo: number;
   planUpdatedDaysAgo: number;
   attendancePct: number;
+  /** The fixed storyline player (Marcus Reed). His data is hand-written, not random. */
+  hero?: boolean;
   /** True when loaded through the roster import */
   imported?: boolean;
 }
@@ -147,6 +153,9 @@ export interface PreventionAlert {
   suggestion: string;
   date: string;
   status: "open" | "approved" | "dismissed";
+  severity?: "high" | "medium";
+  /** When set, approving the alert caps the player's match minutes */
+  capMinutes?: number;
 }
 
 export type ObservationSource = "voice" | "video" | "wellness" | "session";
@@ -168,6 +177,8 @@ export interface Observation {
   sentiment: "positive" | "focus";
   text: string;
   date: string;
+  /** Optional link to a methodology principle */
+  principleId?: string;
 }
 
 export interface FocusArea {
@@ -179,6 +190,7 @@ export interface FocusArea {
   ownerId: string;
   ownerName: string;
   progress: number;
+  principleId?: string;
   /** Plan approval by the Academy Director or IDP coach */
   approved: boolean;
 }
@@ -209,6 +221,7 @@ export interface TrainingItem {
   priority: "high" | "medium" | "low";
   note: string;
   clipId?: string;
+  principleId?: string;
   /** Load or medical limit. Constraints override training items. */
   constraint: boolean;
   approved: boolean;
@@ -273,9 +286,15 @@ export interface Session {
   team: TeamKey;
   date: string;
   time: string;
-  type: "training" | "match" | "gym" | "studyHall" | "recovery";
+  type: "training" | "match" | "gym" | "studyHall" | "recovery" | "travel";
   title: string;
   location: string;
+  durationMin: number;
+  /** Session plan */
+  theme?: string;
+  principleId?: string;
+  drills?: string[];
+  matchId?: string;
   /** For past sessions: players with a logged observation, out of expected */
   logged?: number;
   expected?: number;
@@ -363,7 +382,8 @@ export type ReminderType =
   | "planReview"
   | "parentReport"
   | "complianceDue"
-  | "turning18";
+  | "turning18"
+  | "growthAlert";
 
 export const REMINDER_LABEL: Record<ReminderType, string> = {
   sessionLog: "After-session logging prompts",
@@ -373,6 +393,7 @@ export const REMINDER_LABEL: Record<ReminderType, string> = {
   parentReport: "Parent report deadlines",
   complianceDue: "Compliance due dates",
   turning18: "Players turning 18",
+  growthAlert: "Growth and load alerts",
 };
 
 export interface Reminder {
@@ -408,6 +429,99 @@ export interface ImportedRow {
   guardianEmail: string;
 }
 
+/* ---------------- Methodology ---------------- */
+
+export type Moment = "inPossession" | "defTransition" | "outOfPossession" | "attTransition";
+export const MOMENTS: Moment[] = ["inPossession", "defTransition", "outOfPossession", "attTransition"];
+export const MOMENT_LABEL: Record<Moment, string> = {
+  inPossession: "In possession",
+  defTransition: "Defensive transition",
+  outOfPossession: "Out of possession",
+  attTransition: "Attacking transition",
+};
+
+export interface Principle {
+  id: string;
+  moment: Moment;
+  /** Short name used on chips, for example "Defending in transition" */
+  name: string;
+  /** One-line game model statement */
+  statement: string;
+  description: string;
+  subPrinciples: string[];
+  coachingPoints: string[];
+  drills: string[];
+}
+
+export type CurriculumLevel = "Introduce" | "Develop" | "Master";
+export const CURRICULUM_LEVELS: CurriculumLevel[] = ["Introduce", "Develop", "Master"];
+/** principleId -> team -> level. Missing means blank. */
+export type Curriculum = Record<string, Partial<Record<TeamKey, CurriculumLevel>>>;
+
+/* ---------------- Attendance ---------------- */
+
+export type AttendanceMark = "late" | "excused" | "unexcused";
+/** sessionId -> playerId -> mark. Only exceptions are stored: no entry means Present. */
+export type Attendance = Record<string, Record<string, AttendanceMark>>;
+
+/* ---------------- Matches ---------------- */
+
+export interface MatchAppearance {
+  playerId: string;
+  started: boolean;
+  minutes: number;
+  goals: number;
+  assists: number;
+  /** Coach rating 1 to 5 */
+  rating: number;
+  note?: string;
+}
+
+export interface Match {
+  id: string;
+  team: TeamKey;
+  date: string;
+  opponent: string;
+  home: boolean;
+  scoreFor: number;
+  scoreAgainst: number;
+  competition: string;
+  clipIds: string[];
+  appearances: MatchAppearance[];
+}
+
+/* ---------------- Progression ---------------- */
+
+export interface PromotionCandidate {
+  id: string;
+  playerId: string;
+  toStage: string;
+  recommendedBy: string;
+  reviewDate: string;
+  note: string;
+}
+
+export interface CollegePathway {
+  playerId: string;
+  targetSchools: { name: string; interest: "High" | "Medium" | "Early" }[];
+  contactsLogged: number;
+}
+
+/* ---------------- Welfare ---------------- */
+
+export interface WelfareCheckin {
+  id: string;
+  playerId: string;
+  date: string;
+  /** General wellbeing 1 to 5 */
+  score: number;
+  /** Neutral, general note. Never a diagnosis or sensitive detail. */
+  note: string;
+  followUp?: string;
+  authorId: string;
+  authorName: string;
+}
+
 export interface Dataset {
   generatedFor: string;
   /** The fictional player used for the Parent and Player personas */
@@ -436,4 +550,11 @@ export interface Dataset {
   reinforcements: Reinforcement[];
   reminders: Reminder[];
   reports: ParentReport[];
+  principles: Principle[];
+  curriculum: Curriculum;
+  attendance: Attendance;
+  matches: Match[];
+  promotions: PromotionCandidate[];
+  collegePathways: CollegePathway[];
+  welfareCheckins: WelfareCheckin[];
 }

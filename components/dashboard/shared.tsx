@@ -33,6 +33,7 @@ const SESSION_LABEL: Record<Session["type"], string> = {
   gym: "Gym",
   studyHall: "Study hall",
   recovery: "Recovery",
+  travel: "Travel",
 };
 
 export function SessionList({ sessions, showTeam }: { sessions: Session[]; showTeam?: boolean }) {

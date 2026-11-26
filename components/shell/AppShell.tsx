@@ -4,7 +4,7 @@ import Link from "next/link";
 import { usePathname } from "next/navigation";
 import { Suspense, useEffect, useMemo, useRef, useState } from "react";
 import {
-  Activity, Bell, Bus, CheckCircle2, ClipboardList, FileText, Film, GitBranch, GraduationCap, HeartPulse, Info,
+  Activity, Bell, BookOpen, Bus, CalendarDays, Rocket, TrendingUp, Trophy, CheckCircle2, ClipboardList, FileText, Film, GitBranch, GraduationCap, HeartPulse, Info,
   LayoutDashboard, Menu, Mic, Network, Search, Settings, ShieldCheck, TriangleAlert, Users, X, type LucideIcon,
 } from "lucide-react";
 import { TEAMS, type RoleKey } from "@/data/types";
@@ -18,6 +18,7 @@ import { TourOverlay } from "./TourOverlay";
 
 const ICONS: Record<string, LucideIcon> = {
   LayoutDashboard, Users, Mic, ClipboardList, Film, Network, Bus, HeartPulse, ShieldCheck, GraduationCap, GitBranch, FileText, Bell, Activity, Settings,
+  BookOpen, CalendarDays, Trophy, TrendingUp, Rocket,
 };
 
 export const DEMO_BANNER = "Demo build. Sample data. Not affiliated with or endorsed by Atlanta United FC.";
