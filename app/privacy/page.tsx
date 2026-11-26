@@ -218,6 +218,7 @@ export default function PrivacyPage() {
           </CardHeader>
           <CardContent className="space-y-2 text-sm text-ink">
             <p>The club owns its data. Pathway processes it on the club&apos;s behalf and only for the purposes the club sets.</p>
+            <p className="text-xs text-muted">The points below are the intended terms for a live agreement with the club.</p>
             <ul className="list-disc space-y-1 pl-5 text-muted">
               <li>Pathway does not sell player data or share it with third parties.</li>
               <li>Player data is not used to train AI models.</li>

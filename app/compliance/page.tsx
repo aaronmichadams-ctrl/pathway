@@ -145,7 +145,7 @@ export default function CompliancePage() {
             </Select>
           </Field>
         </CardHeader>
-        <div className="max-h-[560px] overflow-auto">
+        <div className="relative max-h-[560px] overflow-auto">
           <table className="tbl">
             <thead>
               <tr>

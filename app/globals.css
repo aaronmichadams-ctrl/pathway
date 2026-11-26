@@ -134,3 +134,15 @@ button:disabled {
     padding: 0 !important;
   }
 }
+
+/* Grid and flex children may shrink below their content width, so wide content
+   scrolls inside its own container instead of stretching the page on phones. */
+main .grid > * {
+  min-width: 0;
+}
+
+/* Screen-reader-only labels inside scrolling tables are absolutely positioned.
+   Anchoring them to the scroll container stops them widening the page on phones. */
+main .overflow-x-auto {
+  position: relative;
+}
