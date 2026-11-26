@@ -162,6 +162,72 @@ export function EducationDashboard() {
   );
 }
 
+export function PsychologistDashboard() {
+  const { db, visiblePlayers } = useApp();
+  const ids = new Set(visiblePlayers.map((p) => p.id));
+  const checkins = db.welfareCheckins.filter((w) => ids.has(w.playerId));
+  const followUps = checkins.filter((w) => w.followUp && w.followUp >= db.generatedFor).sort((a, b) => (a.followUp! < b.followUp! ? -1 : 1));
+  const thisWeek = followUps.filter((w) => daysFromToday(w.followUp!) <= 7);
+  const recent = [...checkins].sort((a, b) => (a.date < b.date ? 1 : -1)).slice(0, 8);
+  const last30 = checkins.filter((w) => daysFromToday(w.date) >= -30);
+  const seen = new Set(last30.map((w) => w.playerId)).size;
+  const avg = last30.length ? (last30.reduce((n, w) => n + w.score, 0) / last30.length).toFixed(1) : "0";
+  return (
+    <div className="space-y-5">
+      <div className="grid grid-cols-2 gap-3 lg:grid-cols-4">
+        <Kpi label="Follow-ups scheduled" value={followUps.length} tone="info" hint="Routine check-ins to come" />
+        <Kpi label="Due this week" value={thisWeek.length} tone="accent" hint="In the next 7 days" />
+        <Kpi label="Players seen" value={seen} tone="success" hint={`of ${visiblePlayers.length} in the last 30 days`} />
+        <Kpi label="Average wellbeing" value={`${avg} of 5`} hint="Check-ins in the last 30 days" />
+      </div>
+      <Notice tone="info">
+        Welfare notes are short and general. Coaches see only &quot;no action needed&quot; or &quot;follow-up scheduled&quot;, never the notes.
+      </Notice>
+      <div className="grid gap-5 lg:grid-cols-2">
+        <Panel title="Follow-ups due" action={<MoreLink href="/players">All players</MoreLink>}>
+          {followUps.length === 0 ? <Empty>No follow-ups scheduled. Add one from a player&apos;s Welfare tab.</Empty> : null}
+          <ul className="divide-y divide-line">
+            {followUps.slice(0, 8).map((w) => {
+              const p = playerById(db, w.playerId);
+              if (!p) return null;
+              return (
+                <li key={w.id} className="flex flex-wrap items-center gap-3 px-4 py-2.5">
+                  <div className="min-w-0 flex-1">
+                    <PlayerCell player={p} href={`/players/${p.id}?tab=welfare`} sub={`${p.team} · last check-in ${relDay(w.date).toLowerCase()}`} />
+                  </div>
+                  <Badge tone="info">
+                    {fmtDate(w.followUp!)} · {relDay(w.followUp!)}
+                  </Badge>
+                </li>
+              );
+            })}
+          </ul>
+        </Panel>
+        <Panel title="Recent check-ins">
+          {recent.length === 0 ? <Empty>No check-ins logged yet. Start with the newest players in each group.</Empty> : null}
+          <ul className="divide-y divide-line">
+            {recent.map((w) => {
+              const p = playerById(db, w.playerId);
+              if (!p) return null;
+              return (
+                <li key={w.id} className="px-4 py-2.5">
+                  <div className="flex flex-wrap items-center gap-3">
+                    <div className="min-w-0 flex-1">
+                      <PlayerCell player={p} href={`/players/${p.id}?tab=welfare`} sub={`${p.team} · ${fmtDate(w.date)} · ${w.authorName}`} />
+                    </div>
+                    <span className="text-xs font-medium text-ink">{w.score} of 5</span>
+                  </div>
+                  <p className="mt-1 pl-[38px] text-sm text-muted">{w.note}</p>
+                </li>
+              );
+            })}
+          </ul>
+        </Panel>
+      </div>
+    </div>
+  );
+}
+
 export function AdminDashboard() {
   const { db } = useApp();
   const groups = [
@@ -334,9 +400,9 @@ export function PlayerDashboard() {
     <div className="space-y-5">
       <Notice tone="teal" icon={<Activity />}>
         <div className="flex flex-wrap items-center justify-between gap-2">
-          <span>{checkedIn ? "Wellness check-in logged for today. Update it any time before training." : "Daily wellness check-in: sleep, soreness and mood. Takes 20 seconds."}</span>
+          <span>{checkedIn ? "Wellness check-in logged for today. Update it any time before training." : "Daily check-in: sleep, soreness, energy and mood. Takes 20 seconds."}</span>
           <Button asChild size="sm" variant="teal">
-            <Link href="/wellness">Check in</Link>
+            <Link href="/checkin">Check in</Link>
           </Button>
         </div>
       </Notice>

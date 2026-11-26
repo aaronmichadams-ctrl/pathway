@@ -1,7 +1,7 @@
 "use client";
 
 import Link from "next/link";
-import { ArrowRight, Lock, Plus, ShieldCheck, Trash2, Upload } from "lucide-react";
+import { ArrowRight, Lock, Plus, Rocket, RotateCcw, ShieldCheck, Trash2, Upload } from "lucide-react";
 import { Avatar, Notice, PageHeader } from "@/components/common";
 import { Badge } from "@/components/ui/badge";
 import { Button } from "@/components/ui/button";
@@ -18,7 +18,7 @@ const BLOCKS: Blocks[] = ["travel", "training", "match"];
 const STAFF_GROUPS: StaffGroup[] = ["Administration", "Coaching", "Goalkeeping", "Performance", "Medical", "Scouting", "Support"];
 
 export default function SettingsPage() {
-  const { db, update, role, reminderSettings, setReminderSetting, toast } = useApp();
+  const { db, update, role, reminderSettings, setReminderSetting, toast, resetDemo } = useApp();
   const edit = can(role, "editRequirements");
 
   const patch = (id: string, p: Partial<Requirement>) =>
@@ -40,6 +40,55 @@ export default function SettingsPage() {
   return (
     <div>
       <PageHeader title="Settings" subtitle="Reminders, compliance rules, roles and staff" />
+
+      <div className="mb-5 grid gap-3 md:grid-cols-3">
+        <Card>
+          <CardContent className="flex h-full flex-col gap-3">
+            <div>
+              <h2 className="flex items-center gap-2 font-display text-[15px] font-semibold text-ink">
+                <RotateCcw className="size-4 text-accent" aria-hidden="true" /> Reset demo
+              </h2>
+              <p className="mt-1 text-sm text-muted">Restore the seeded state: notes, approvals, alerts, attendance and the role switcher.</p>
+            </div>
+            <Button
+              variant="secondary"
+              className="mt-auto self-start"
+              onClick={() => {
+                resetDemo();
+                toast("Demo reset to the seeded state.", "info");
+              }}
+            >
+              <RotateCcw /> Reset demo
+            </Button>
+          </CardContent>
+        </Card>
+        <Card>
+          <CardContent className="flex h-full flex-col gap-3">
+            <div>
+              <h2 className="flex items-center gap-2 font-display text-[15px] font-semibold text-ink">
+                <ShieldCheck className="size-4 text-accent" aria-hidden="true" /> Privacy and data
+              </h2>
+              <p className="mt-1 text-sm text-muted">Who sees what, what parents sign, who owns the data, and how to export or delete it.</p>
+            </div>
+            <Link href="/privacy" className="mt-auto inline-flex items-center gap-1 text-sm font-medium text-accent hover:underline">
+              Open Privacy and data <ArrowRight className="size-3.5" aria-hidden="true" />
+            </Link>
+          </CardContent>
+        </Card>
+        <Card>
+          <CardContent className="flex h-full flex-col gap-3">
+            <div>
+              <h2 className="flex items-center gap-2 font-display text-[15px] font-semibold text-ink">
+                <Rocket className="size-4 text-accent" aria-hidden="true" /> Pilot plan
+              </h2>
+              <p className="mt-1 text-sm text-muted">U15 and U16 for 10 weeks: scope, staff time, success measures and timeline.</p>
+            </div>
+            <Link href="/pilot" className="mt-auto inline-flex items-center gap-1 text-sm font-medium text-accent hover:underline">
+              Open the pilot plan <ArrowRight className="size-3.5" aria-hidden="true" />
+            </Link>
+          </CardContent>
+        </Card>
+      </div>
 
       <div className="grid gap-5 xl:grid-cols-2">
         <Card>

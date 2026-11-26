@@ -6,7 +6,7 @@ import { useApp } from "@/lib/store";
 import { PageHeader } from "@/components/common";
 import { DirectorDashboard } from "@/components/dashboard/DirectorDashboard";
 import {
-  AdminDashboard, CoachDashboard, EducationDashboard, HealthDashboard, ParentDashboard, PlayerDashboard, ScoutDashboard,
+  AdminDashboard, CoachDashboard, EducationDashboard, HealthDashboard, ParentDashboard, PlayerDashboard, PsychologistDashboard, ScoutDashboard,
 } from "@/components/dashboard/RoleDashboards";
 import { TourButton } from "@/components/dashboard/shared";
 
@@ -21,7 +21,7 @@ export default function DashboardPage() {
     performance: <HealthDashboard />,
     medical: <HealthDashboard />,
     education: <EducationDashboard />,
-    psychologist: <EducationDashboard />,
+    psychologist: <PsychologistDashboard />,
     admin: <AdminDashboard />,
     scout: <ScoutDashboard />,
     parent: <ParentDashboard />,

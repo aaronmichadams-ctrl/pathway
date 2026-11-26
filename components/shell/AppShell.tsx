@@ -2,40 +2,34 @@
 
 import Link from "next/link";
 import { usePathname } from "next/navigation";
-import { Suspense, useEffect, useMemo, useRef, useState } from "react";
-import {
-  Activity, Bell, BookOpen, Bus, CalendarDays, Rocket, TrendingUp, Trophy, CheckCircle2, ClipboardList, FileText, Film, GitBranch, GraduationCap, HeartPulse, Info,
-  LayoutDashboard, Menu, Mic, Network, Search, Settings, ShieldCheck, TriangleAlert, Users, X, type LucideIcon,
-} from "lucide-react";
+import { Suspense, useEffect, useRef, useState } from "react";
+import { Bell, CheckCheck, CheckCircle2, Info, LayoutDashboard, TriangleAlert, X } from "lucide-react";
 import { TEAMS, type RoleKey } from "@/data/types";
 import { fmtDate, relDay } from "@/lib/dates";
 import { canOpen, navFor, ROLES } from "@/lib/permissions";
-import { remindersFor } from "@/lib/selectors";
+import { notificationsFor } from "@/lib/selectors";
 import { useApp, type TeamFilter } from "@/lib/store";
 import { cn } from "@/lib/utils";
-import { Avatar, NoAccess, PositionChip } from "../common";
+import { Avatar, NoAccess } from "../common";
+import { BottomTabBar } from "./BottomTabBar";
+import { CommandPalette } from "./CommandPalette";
+import { isActiveNav, NAV_ICONS } from "./navIcons";
 import { TourOverlay } from "./TourOverlay";
-
-const ICONS: Record<string, LucideIcon> = {
-  LayoutDashboard, Users, Mic, ClipboardList, Film, Network, Bus, HeartPulse, ShieldCheck, GraduationCap, GitBranch, FileText, Bell, Activity, Settings,
-  BookOpen, CalendarDays, Trophy, TrendingUp, Rocket,
-};
 
 export const DEMO_BANNER = "Demo build. Sample data. Not affiliated with or endorsed by Atlanta United FC.";
 
-function NavLinks({ onNavigate }: { onNavigate?: () => void }) {
+function NavLinks() {
   const { role, db } = useApp();
   const pathname = usePathname();
   return (
     <ul className="space-y-0.5">
       {navFor(role, db).map((item) => {
-        const Icon = ICONS[item.icon] ?? LayoutDashboard;
-        const active = item.href === "/" ? pathname === "/" : pathname === item.href || pathname.startsWith(item.href + "/");
+        const Icon = NAV_ICONS[item.icon] ?? LayoutDashboard;
+        const active = isActiveNav(item.href, pathname);
         return (
           <li key={item.href}>
             <Link
               href={item.href}
-              onClick={onNavigate}
               aria-current={active ? "page" : undefined}
               className={cn(
                 "flex items-center gap-2.5 rounded-lg px-3 py-2 text-sm font-medium",
@@ -85,126 +79,76 @@ function usePopover() {
   return { open, setOpen, ref };
 }
 
-function GlobalSearch() {
-  const { db, visiblePlayers, role } = useApp();
-  const [q, setQ] = useState("");
-  const { open, setOpen, ref } = usePopover();
-  const results = useMemo(() => {
-    const term = q.trim().toLowerCase();
-    if (term.length < 2) return { players: [], staff: [] };
-    const staffAllowed = role !== "parent" && role !== "player";
-    return {
-      players: visiblePlayers.filter((p) => p.name.toLowerCase().includes(term)).slice(0, 6),
-      staff: staffAllowed ? db.staff.filter((s) => s.name.toLowerCase().includes(term) || s.title.toLowerCase().includes(term)).slice(0, 5) : [],
-    };
-  }, [q, db, visiblePlayers, role]);
-  const hasResults = results.players.length + results.staff.length > 0;
-
-  return (
-    <div ref={ref} className="relative min-w-0 flex-1 md:max-w-xs">
-      <label htmlFor="global-search" className="sr-only">
-        Search players and staff
-      </label>
-      <Search className="pointer-events-none absolute left-2.5 top-1/2 size-4 -translate-y-1/2 text-muted" aria-hidden="true" />
-      <input
-        id="global-search"
-        type="search"
-        value={q}
-        onChange={(e) => {
-          setQ(e.target.value);
-          setOpen(true);
-        }}
-        onFocus={() => setOpen(true)}
-        placeholder="Search players and staff"
-        className="h-9 w-full rounded-lg border border-line bg-bg pl-8 pr-3 text-sm text-ink placeholder:text-muted/80"
-      />
-      {open && q.trim().length >= 2 ? (
-        <div className="absolute left-0 right-0 top-11 z-40 max-h-96 min-w-64 overflow-y-auto rounded-xl border border-line bg-surface p-1.5 shadow-2xl">
-          {!hasResults ? <p className="px-3 py-4 text-sm text-muted">No matches for this role.</p> : null}
-          {results.players.length ? <p className="px-2 pb-1 pt-1.5 text-[11px] font-semibold uppercase tracking-wider text-muted">Players</p> : null}
-          {results.players.map((p) => (
-            <Link
-              key={p.id}
-              href={`/players/${p.id}`}
-              onClick={() => {
-                setOpen(false);
-                setQ("");
-              }}
-              className="flex items-center gap-2.5 rounded-lg px-2 py-1.5 hover:bg-raised"
-            >
-              <Avatar name={p.name} size={26} />
-              <span className="min-w-0 flex-1 truncate text-sm text-ink">{p.name}</span>
-              <span className="text-xs text-muted">{p.team}</span>
-              <PositionChip position={p.position} />
-            </Link>
-          ))}
-          {results.staff.length ? <p className="px-2 pb-1 pt-2 text-[11px] font-semibold uppercase tracking-wider text-muted">Staff</p> : null}
-          {results.staff.map((s) => (
-            <Link
-              key={s.id}
-              href="/settings#staff"
-              onClick={() => {
-                setOpen(false);
-                setQ("");
-              }}
-              className="flex items-center gap-2.5 rounded-lg px-2 py-1.5 hover:bg-raised"
-            >
-              <Avatar name={s.name} size={26} />
-              <span className="min-w-0 flex-1">
-                <span className="block truncate text-sm text-ink">{s.name}</span>
-                <span className="block truncate text-xs text-muted">{s.sample ? `${s.title} · Sample staff` : s.title}</span>
-              </span>
-            </Link>
-          ))}
-        </div>
-      ) : null}
-    </div>
-  );
-}
-
 function NotificationBell() {
-  const { db, role, reminderSettings, teamLock } = useApp();
+  const { db, role, reminderSettings, teamLock, readNotifications, markNotificationsRead } = useApp();
   const { open, setOpen, ref } = usePopover();
-  const items = remindersFor(db, role, reminderSettings, teamLock).filter((r) => !r.done);
+  const items = notificationsFor(db, role, reminderSettings, teamLock);
+  const unread = items.filter((n) => !readNotifications.includes(n.id));
   return (
     <div ref={ref} className="relative">
       <button
         type="button"
-        aria-label={`Reminders, ${items.length} open`}
+        aria-label={`Notifications, ${unread.length} unread`}
         aria-expanded={open}
         onClick={() => setOpen(!open)}
         className="relative flex size-9 items-center justify-center rounded-lg border border-line bg-bg text-muted hover:text-ink"
       >
         <Bell className="size-4" aria-hidden="true" />
-        {items.length ? (
+        {unread.length ? (
           <span className="absolute -right-1.5 -top-1.5 flex h-4.5 min-w-4.5 items-center justify-center rounded-full bg-accent px-1 text-[10px] font-bold text-bg">
-            {items.length > 99 ? "99+" : items.length}
+            {unread.length}
           </span>
         ) : null}
       </button>
       {open ? (
-        <div className="absolute right-0 top-11 z-40 w-80 max-w-[calc(100vw-2rem)] rounded-xl border border-line bg-surface shadow-2xl">
-          <div className="flex items-center justify-between border-b border-line px-3 py-2.5">
-            <span className="font-display text-sm font-semibold">Reminders</span>
-            <span className="text-xs text-muted">{items.length} open</span>
+        <div className="absolute right-0 top-11 z-40 w-80 max-w-[calc(100vw-1.5rem)] rounded-xl border border-line bg-surface shadow-2xl">
+          <div className="flex items-center justify-between gap-2 border-b border-line px-3 py-2">
+            <span className="font-display text-sm font-semibold">
+              Notifications <span className="font-sans text-xs font-normal text-muted">· {unread.length} unread</span>
+            </span>
+            <button
+              type="button"
+              disabled={unread.length === 0}
+              onClick={() => markNotificationsRead(items.map((n) => n.id))}
+              className="inline-flex items-center gap-1 rounded-md px-1.5 py-1 text-xs font-medium text-accent hover:bg-raised disabled:text-muted disabled:opacity-60"
+            >
+              <CheckCheck className="size-3.5" aria-hidden="true" /> Mark all as read
+            </button>
           </div>
           <ul className="max-h-80 overflow-y-auto p-1.5">
-            {items.length === 0 ? <li className="px-3 py-6 text-center text-sm text-muted">You are all caught up.</li> : null}
-            {items.slice(0, 7).map((r) => (
-              <li key={r.id}>
-                <Link href={r.href} onClick={() => setOpen(false)} className="block rounded-lg px-2.5 py-2 hover:bg-raised">
-                  <span className="block text-sm font-medium text-ink">{r.title}</span>
-                  <span className="block text-xs text-muted">{r.detail}</span>
-                  <span className="mt-0.5 block text-[11px] text-muted">
-                    {relDay(r.due)} · {fmtDate(r.due)}
-                  </span>
-                </Link>
-              </li>
-            ))}
+            {items.length === 0 ? <li className="px-3 py-6 text-center text-sm text-muted">You are all caught up. Nothing needs you right now.</li> : null}
+            {items.map((n) => {
+              const read = readNotifications.includes(n.id);
+              return (
+                <li key={n.id}>
+                  <Link
+                    href={n.href}
+                    onClick={() => {
+                      markNotificationsRead([n.id]);
+                      setOpen(false);
+                    }}
+                    className={cn("block rounded-lg px-2.5 py-2 hover:bg-raised", read && "opacity-60")}
+                  >
+                    <span className="flex items-start justify-between gap-2">
+                      <span className="text-sm font-medium text-ink">{n.title}</span>
+                      {read ? (
+                        <span className="shrink-0 text-[10px] font-semibold uppercase tracking-wider text-muted">Read</span>
+                      ) : (
+                        <span className="mt-1.5 size-2 shrink-0 rounded-full bg-accent" aria-label="Unread" role="img" />
+                      )}
+                    </span>
+                    <span className="block text-xs text-muted">{n.detail}</span>
+                    <span className="mt-0.5 block text-[11px] text-muted">
+                      {relDay(n.due)} · {fmtDate(n.due)}
+                    </span>
+                  </Link>
+                </li>
+              );
+            })}
           </ul>
           <div className="border-t border-line p-1.5">
             <Link href="/reminders" onClick={() => setOpen(false)} className="block rounded-lg px-2.5 py-2 text-center text-sm font-medium text-accent hover:bg-raised">
-              View all reminders
+              Open the full Reminders page
             </Link>
           </div>
         </div>
@@ -231,7 +175,7 @@ function RoleSwitcher() {
           data-tour="role-switcher"
           value={role}
           onChange={(e) => setRole(e.target.value as RoleKey)}
-          className="h-7 max-w-40 rounded-md border border-accent/50 bg-bg px-1.5 text-[13px] font-medium text-ink sm:max-w-none"
+          className="h-7 max-w-[11.5rem] rounded-md border border-accent/50 bg-bg px-1.5 text-[13px] font-medium text-ink sm:max-w-none"
         >
           {ROLES.map((r) => (
             <option key={r.key} value={r.key}>
@@ -273,7 +217,7 @@ function TeamSwitcher() {
 function Toaster() {
   const { toasts, dismissToast } = useApp();
   return (
-    <div className="no-print pointer-events-none fixed bottom-4 right-4 z-[70] flex w-80 max-w-[calc(100vw-2rem)] flex-col gap-2" role="status" aria-live="polite">
+    <div className="no-print pointer-events-none fixed bottom-20 right-4 z-[70] md:bottom-4 flex w-80 max-w-[calc(100vw-2rem)] flex-col gap-2" role="status" aria-live="polite">
       {toasts.map((t) => {
         const Icon = t.kind === "success" ? CheckCircle2 : t.kind === "warning" ? TriangleAlert : Info;
         return (
@@ -293,7 +237,6 @@ function Toaster() {
 export function AppShell({ children }: { children: React.ReactNode }) {
   const { role, db } = useApp();
   const pathname = usePathname();
-  const [menuOpen, setMenuOpen] = useState(false);
   const allowed = canOpen(role, pathname, db);
 
   return (
@@ -318,15 +261,6 @@ export function AppShell({ children }: { children: React.ReactNode }) {
         <div className="flex min-w-0 flex-1 flex-col">
           <header className="no-print sticky top-0 z-30 border-b border-line bg-surface/95 backdrop-blur">
             <div className="flex flex-wrap items-center gap-2 px-3 py-2 md:flex-nowrap md:gap-3 md:px-5">
-              <button
-                type="button"
-                className="flex size-9 items-center justify-center rounded-lg border border-line text-ink md:hidden"
-                aria-label={menuOpen ? "Close menu" : "Open menu"}
-                aria-expanded={menuOpen}
-                onClick={() => setMenuOpen(!menuOpen)}
-              >
-                {menuOpen ? <X className="size-4" /> : <Menu className="size-4" />}
-              </button>
               <div className="md:hidden">
                 <Brand />
               </div>
@@ -335,26 +269,31 @@ export function AppShell({ children }: { children: React.ReactNode }) {
               </div>
               <div className="flex w-full min-w-0 items-center gap-2 md:w-auto md:flex-1">
                 <TeamSwitcher />
-                <GlobalSearch />
+                <CommandPalette />
                 <div className="md:ml-auto">
                   <NotificationBell />
                 </div>
               </div>
             </div>
-            {menuOpen ? (
-              <nav aria-label="Main" className="border-t border-line px-2 py-2 md:hidden">
-                <NavLinks onNavigate={() => setMenuOpen(false)} />
-              </nav>
-            ) : null}
           </header>
 
-          <main id="main" className="min-w-0 flex-1 px-3 py-5 md:px-6 md:py-6">
+          <main id="main" className="min-w-0 flex-1 px-3 pb-24 pt-5 md:px-6 md:py-6">
             <div className="mx-auto max-w-[1320px]">
               {allowed ? <Suspense fallback={<p className="text-sm text-muted">Loading</p>}>{children}</Suspense> : <NoAccess />}
+              <footer className="no-print mt-10 flex flex-wrap items-center gap-x-4 gap-y-1 border-t border-line pt-4 text-xs text-muted">
+                <span>Pathway demo. Fictional players, nothing is stored.</span>
+                <Link href="/privacy" className="font-medium text-ink/90 underline decoration-line underline-offset-2 hover:decoration-accent">
+                  Privacy and data
+                </Link>
+                <Link href="/pilot" className="font-medium text-ink/90 underline decoration-line underline-offset-2 hover:decoration-accent">
+                  Pilot plan
+                </Link>
+              </footer>
             </div>
           </main>
         </div>
       </div>
+      <BottomTabBar />
       <Toaster />
       <TourOverlay />
     </div>
