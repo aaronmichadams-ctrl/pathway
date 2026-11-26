@@ -194,6 +194,11 @@ export function seedCurriculum(): Curriculum {
 const RULES: [RegExp, string][] = [
   [/defensive transition|defending in transition|counter-press|when we lose|lose it|loses it/i, "p-counterpress"],
   [/half turn/i, "p-halfturn"],
+  [/secure possession|counter is not on/i, "p-secure"],
+  [/first pass forward|started the attack|start the attack/i, "p-forward"],
+  [/runs in behind|run in behind/i, "p-runs"],
+  [/recovery run|recover goal side/i, "p-recover"],
+  [/1v1 defend|defending body shape/i, "p-1v1def"],
   [/rest defense|covering the weak side/i, "p-restdef"],
   [/recovery run|recover goal side/i, "p-recover"],
   [/\bpress\b|pressing|pressed/i, "p-press"],

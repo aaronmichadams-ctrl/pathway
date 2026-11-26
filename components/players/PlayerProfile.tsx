@@ -1,27 +1,30 @@
 "use client";
 
 import Link from "next/link";
+import { useSearchParams } from "next/navigation";
 import { useState } from "react";
 import {
   Bar, BarChart, CartesianGrid, Cell, Line, LineChart, ReferenceArea, ResponsiveContainer, Tooltip, XAxis, YAxis,
 } from "recharts";
-import { ArrowLeft, CheckCircle2, ClipboardList, FileText, Plus, ShieldAlert, ShieldCheck, ThumbsUp, Target, TrendingUp } from "lucide-react";
+import { ArrowLeft, CalendarClock, CheckCircle2, ClipboardList, FileText, HeartHandshake, Plus, ShieldAlert, ShieldCheck, ThumbsUp, Target, TrendingUp } from "lucide-react";
 import {
-  RTP_STAGES, SOURCE_LABEL, type Corner, type Observation, type ObservationSource, type Player,
+  RTP_STAGES, SOURCE_LABEL, type Corner, type Observation, type ObservationSource, type Player, type WelfareCheckin,
 } from "@/data/types";
+import { principleFor } from "@/data/principles";
 import { ageOn, fmtDate, isoIn, relDay } from "@/lib/dates";
 import { allowedCorners, can, canOpen } from "@/lib/permissions";
-import { activeInjury, blockersFor, STATUS_LABEL } from "@/lib/selectors";
+import { activeInjury, attendanceSummary, blockersFor, STATUS_LABEL, welfareStatus } from "@/lib/selectors";
 import { useApp } from "@/lib/store";
 import { cn } from "@/lib/utils";
 import { Avatar, CornerTag, Empty, NoAccess, Notice, PositionChip, ProgressBar, StatusPill } from "@/components/common";
 import { ClipCard } from "@/components/film/ClipCard";
 import { LinkClipDialog } from "@/components/film/LinkClipDialog";
+import { PrincipleChip } from "@/components/methodology/PrincipleChip";
 import { Badge } from "@/components/ui/badge";
 import { Button } from "@/components/ui/button";
 import { Card, CardContent, CardDescription, CardHeader, CardTitle } from "@/components/ui/card";
 import { Dialog, DialogContent, DialogFooter, DialogTrigger } from "@/components/ui/dialog";
-import { Field, Select, Textarea } from "@/components/ui/input";
+import { Field, Input, Select, Textarea } from "@/components/ui/input";
 import { Tabs, TabsContent, TabsList, TabsTrigger } from "@/components/ui/tabs";
 
 const TOOLTIP_STYLE = { background: "#1C2938", border: "1px solid #243244", borderRadius: 8, color: "#E8EEF4", fontSize: 12 };
@@ -45,9 +48,11 @@ function Overview({ player }: { player: Player }) {
   const showSchool = can(role, "viewAcademicStatus") || can(role, "viewGrades");
   const data = player.load.map((w) => ({ week: fmtDate(w.weekOf), minutes: w.minutes, reduced: w.reduced }));
   const anyReduced = player.load.some((w) => w.reduced);
+  const att = attendanceSummary(db, player.id);
+  const welfare = welfareStatus(db, player.id);
   return (
     <div className="space-y-4">
-      <div className="grid gap-3 sm:grid-cols-2 lg:grid-cols-3 xl:grid-cols-6">
+      <div className="grid gap-3 sm:grid-cols-2 lg:grid-cols-3 xl:grid-cols-4">
         <InfoCard label="Team" value={player.team} hint={player.playingUpTo ? `Playing up with ${player.playingUpTo}` : `Shirt number ${player.number}`} />
         <InfoCard label="Position" value={<PositionChip position={player.position} className="text-sm" />} hint={`Line: ${player.line}`} />
         <InfoCard label="Dominant foot" value={player.foot} />
@@ -69,6 +74,16 @@ function Overview({ player }: { player: Player }) {
             )
           }
           hint={showSchool ? `${player.school}, grade ${player.grade}` : "Visible to Education staff"}
+        />
+        <InfoCard
+          label="Training attendance"
+          value={att.total ? `${att.attended} of ${att.total}` : "No sessions yet"}
+          hint={att.total ? `${att.pct}% of team training in the last 4 weeks` : "Attendance appears after the first session"}
+        />
+        <InfoCard
+          label="Welfare"
+          value={welfare === "Follow-up scheduled" ? <span className="text-info">Follow-up scheduled</span> : "No action needed"}
+          hint={can(role, "viewWelfare") ? "Check-in notes are on the Welfare tab" : "Notes are visible to welfare staff only"}
         />
       </div>
       <Card>
@@ -155,6 +170,7 @@ function DevelopmentPlan({ player }: { player: Player }) {
                   <Target className="mt-0.5 size-4 shrink-0 text-accent" aria-hidden="true" />
                   {f.title}
                 </h3>
+                {f.principleId ? <PrincipleChip principleId={f.principleId} /> : null}
                 <div>
                   <p className="text-[11px] font-semibold uppercase tracking-wider text-muted">Assigned drill</p>
                   <p className="mt-0.5 text-sm text-ink">{f.drill}</p>
@@ -185,7 +201,11 @@ function DevelopmentPlan({ player }: { player: Player }) {
           );
         })}
       </div>
-      {areas.length === 0 ? <Empty>No focus areas have been set yet.</Empty> : null}
+      {areas.length === 0 ? (
+        <Card>
+          <Empty>No focus areas yet. The Head Coach sets three at the next plan review.</Empty>
+        </Card>
+      ) : null}
     </div>
   );
 }
@@ -216,6 +236,7 @@ function AddObservation({ player }: { player: Player }) {
       sentiment,
       text: text.trim(),
       date: isoIn(0),
+      principleId: principleFor(text),
     };
     update((d) => ({
       ...d,
@@ -282,7 +303,7 @@ function Observations({ player }: { player: Player }) {
   const all = db.observations.filter((o) => o.playerId === player.id).sort((a, b) => (a.date < b.date ? 1 : -1));
   const list = all.filter((o) => corner === "all" || o.corner === corner);
   return (
-    <div className="space-y-3">
+    <div className="space-y-3" data-tour="profile-observations">
       <div className="flex flex-wrap items-end justify-between gap-3">
         <Field label="Corner" htmlFor="obs-filter" className="w-48">
           <Select id="obs-filter" value={corner} onChange={(e) => setCorner(e.target.value)}>
@@ -297,7 +318,7 @@ function Observations({ player }: { player: Player }) {
       </div>
       {list.length === 0 ? (
         <Card>
-          <Empty>No observations for this filter.</Empty>
+          <Empty>{all.length === 0 ? "No observations yet. A 60 second voice note after training starts the timeline." : "No observations in this corner yet. Choose All corners to see the full timeline."}</Empty>
         </Card>
       ) : (
         <ol className="relative space-y-3 border-l border-line pl-5">
@@ -313,6 +334,7 @@ function Observations({ player }: { player: Player }) {
                     <CornerTag corner={o.corner} />
                     <Badge tone={o.sentiment === "positive" ? "success" : "accent"}>{o.sentiment === "positive" ? "Positive" : "Focus"}</Badge>
                     <Badge>{SOURCE_LABEL[o.source]}</Badge>
+                    <PrincipleChip principleId={o.principleId} />
                     <span className="ml-auto text-xs text-muted">
                       {fmtDate(o.date)} · {relDay(o.date)}
                     </span>
@@ -349,7 +371,7 @@ function FilmTab({ player }: { player: Player }) {
       </div>
       {clips.length === 0 ? (
         <Card>
-          <Empty>No clips linked yet.</Empty>
+          <Empty>No clips linked yet. Use Link clip to attach one from Hudl, Veo or an upload.</Empty>
         </Card>
       ) : (
         <div className="grid gap-4 sm:grid-cols-2 lg:grid-cols-3">
@@ -614,6 +636,13 @@ function ComplianceTab({ player }: { player: Player }) {
               </tr>
             </thead>
             <tbody>
+              {items.length === 0 ? (
+                <tr>
+                  <td colSpan={5} className="py-6 text-center text-muted">
+                    No compliance items on file for this player.
+                  </td>
+                </tr>
+              ) : null}
               {items.map((c) => {
                 const req = db.requirements.find((r) => r.id === c.requirementId);
                 return (
@@ -641,12 +670,148 @@ function ComplianceTab({ player }: { player: Player }) {
   );
 }
 
+/* -------------------------------- Welfare ------------------------------ */
+
+function AddWelfareCheckin({ player }: { player: Player }) {
+  const { update, role, persona, toast } = useApp();
+  const [open, setOpen] = useState(false);
+  const [score, setScore] = useState(4);
+  const [note, setNote] = useState("");
+  const [followUp, setFollowUp] = useState("");
+  if (!can(role, "addWelfare")) return null;
+
+  const submit = (e: React.FormEvent) => {
+    e.preventDefault();
+    if (!note.trim()) return;
+    update((d) => {
+      const entry: WelfareCheckin = {
+        id: `wf-${player.id}-new-${d.welfareCheckins.length}`,
+        playerId: player.id,
+        date: isoIn(0),
+        score,
+        note: note.trim(),
+        followUp: followUp || undefined,
+        authorId: persona.staffId ?? "",
+        authorName: persona.name,
+      };
+      return { ...d, welfareCheckins: [entry, ...d.welfareCheckins] };
+    });
+    toast(`Welfare check-in saved for ${player.name}`);
+    setNote("");
+    setFollowUp("");
+    setScore(4);
+    setOpen(false);
+  };
+
+  return (
+    <Dialog open={open} onOpenChange={setOpen}>
+      <DialogTrigger asChild>
+        <Button size="sm">
+          <Plus /> Add check-in
+        </Button>
+      </DialogTrigger>
+      <DialogContent title="Add welfare check-in" description={`For ${player.name}. Logged as ${persona.name}.`}>
+        <form onSubmit={submit} className="space-y-3">
+          <div className="grid gap-3 sm:grid-cols-2">
+            <Field label="General wellbeing (1 to 5)" htmlFor="wf-score">
+              <Select id="wf-score" value={score} onChange={(e) => setScore(Number(e.target.value))}>
+                {[5, 4, 3, 2, 1].map((n) => (
+                  <option key={n} value={n}>
+                    {n} of 5
+                  </option>
+                ))}
+              </Select>
+            </Field>
+            <Field label="Follow-up date (optional)" htmlFor="wf-follow">
+              <Input id="wf-follow" type="date" min={isoIn(0)} value={followUp} onChange={(e) => setFollowUp(e.target.value)} />
+            </Field>
+          </div>
+          <Field label="Note" htmlFor="wf-note">
+            <Textarea id="wf-note" required value={note} onChange={(e) => setNote(e.target.value)} placeholder="Short, general note. For example: settling in well with the new group." />
+          </Field>
+          <p className="text-xs text-muted">Keep notes short and general. Detailed or sensitive information does not belong in Pathway.</p>
+          <DialogFooter>
+            <Button variant="outline" onClick={() => setOpen(false)}>
+              Cancel
+            </Button>
+            <Button type="submit">Save check-in</Button>
+          </DialogFooter>
+        </form>
+      </DialogContent>
+    </Dialog>
+  );
+}
+
+function WelfareTab({ player }: { player: Player }) {
+  const { db, role } = useApp();
+  if (!can(role, "viewWelfare")) return <NoAccess title="Welfare notes are restricted" detail="Check-in notes are visible to the Psychologist, Player Welfare and Education, and the Academy Director." />;
+  const list = db.welfareCheckins.filter((w) => w.playerId === player.id).sort((a, b) => (a.date < b.date ? 1 : -1));
+  const status = welfareStatus(db, player.id);
+  return (
+    <div className="space-y-3">
+      <div className="flex flex-wrap items-center justify-between gap-3">
+        <div className="flex flex-wrap items-center gap-2 text-sm text-muted">
+          <Badge tone={status === "Follow-up scheduled" ? "info" : "success"}>
+            <HeartHandshake aria-hidden="true" /> Welfare: {status.toLowerCase()}
+          </Badge>
+          <span>Other staff see this status only, never the notes.</span>
+        </div>
+        <AddWelfareCheckin player={player} />
+      </div>
+      <Card>
+        {list.length === 0 ? (
+          <Empty>No welfare check-ins yet. Add one after the next routine conversation.</Empty>
+        ) : (
+          <div className="overflow-x-auto">
+            <table className="tbl">
+              <thead>
+                <tr>
+                  <th scope="col">Date</th>
+                  <th scope="col">Wellbeing</th>
+                  <th scope="col">Note</th>
+                  <th scope="col">Follow-up</th>
+                  <th scope="col">Author</th>
+                </tr>
+              </thead>
+              <tbody>
+                {list.map((w) => (
+                  <tr key={w.id}>
+                    <td className="whitespace-nowrap">
+                      {fmtDate(w.date)} <span className="text-xs text-muted">· {relDay(w.date)}</span>
+                    </td>
+                    <td className="whitespace-nowrap font-medium text-ink">{w.score} of 5</td>
+                    <td className="min-w-64 text-ink">{w.note}</td>
+                    <td className="whitespace-nowrap">
+                      {w.followUp ? (
+                        <Badge tone={w.followUp >= db.generatedFor ? "info" : "neutral"}>
+                          <CalendarClock aria-hidden="true" /> {fmtDate(w.followUp)}
+                          {w.followUp >= db.generatedFor ? "" : " (done)"}
+                        </Badge>
+                      ) : (
+                        <span className="text-muted">None needed</span>
+                      )}
+                    </td>
+                    <td className="whitespace-nowrap text-muted">{w.authorName}</td>
+                  </tr>
+                ))}
+              </tbody>
+            </table>
+          </div>
+        )}
+      </Card>
+      <p className="text-xs text-muted">Welfare check-ins are general wellbeing notes. They are not medical or clinical records.</p>
+    </div>
+  );
+}
+
 /* -------------------------------- Profile ------------------------------ */
 
-type TabKey = "overview" | "plan" | "observations" | "film" | "health" | "academics" | "compliance";
+type TabKey = "overview" | "plan" | "observations" | "film" | "health" | "academics" | "compliance" | "welfare";
+const TAB_KEYS: TabKey[] = ["overview", "plan", "observations", "film", "health", "academics", "compliance", "welfare"];
 
 export function PlayerProfile({ id }: { id: string }) {
   const { db, role } = useApp();
+  const params = useSearchParams();
   const player = db.players.find((p) => p.id === id);
   if (!player) {
     return (
@@ -662,13 +827,17 @@ export function PlayerProfile({ id }: { id: string }) {
   const tabs: { key: TabKey; label: string; show: boolean }[] = [
     { key: "overview", label: "Overview", show: !self },
     { key: "plan", label: self ? "My goals" : "Development plan", show: full || self },
-    { key: "observations", label: "Observations", show: full || role === "education" },
+    { key: "observations", label: "Observations", show: full || role === "education" || role === "psychologist" },
     { key: "film", label: self ? "My clips" : "Film", show: full || self },
     { key: "health", label: "Health and load", show: !self && (full || can(role, "viewMedicalDetail")) },
-    { key: "academics", label: "Academics", show: !self && role !== "medical" && (can(role, "viewGrades") || can(role, "viewAcademicStatus")) },
+    { key: "academics", label: "Academics", show: !self && role !== "medical" && role !== "psychologist" && (can(role, "viewGrades") || can(role, "viewAcademicStatus")) },
     { key: "compliance", label: "Compliance", show: !self && (full || can(role, "viewComplianceDetail")) && role !== "medical" },
+    { key: "welfare", label: "Welfare", show: !self && can(role, "viewWelfare") },
   ];
   const shown = tabs.filter((t) => t.show);
+  const wanted = params.get("tab") as TabKey | null;
+  const initial = wanted && TAB_KEYS.includes(wanted) && shown.some((t) => t.key === wanted) ? wanted : shown[0]?.key;
+  const welfare = welfareStatus(db, player.id);
   const injury = activeInjury(db, player.id);
 
   return (
@@ -699,6 +868,7 @@ export function PlayerProfile({ id }: { id: string }) {
               {player.idpAssigned ? <Badge tone="teal">IDP</Badge> : null}
             </div>
             <p className="mt-2 text-xs font-medium text-warning">Fictional player for demo purposes</p>
+            {!self && role !== "parent" ? <p className="mt-1 text-xs text-muted">Welfare: {welfare.toLowerCase()}</p> : null}
             {injury && !can(role, "viewMedicalDetail") ? (
               <p className="mt-1 text-xs text-muted">{STATUS_LABEL.injured}. Expected back {relDay(injury.estimatedReturn)}.</p>
             ) : null}
@@ -725,7 +895,7 @@ export function PlayerProfile({ id }: { id: string }) {
       {shown.length === 0 ? (
         <NoAccess />
       ) : (
-        <Tabs key={`${role}-${player.id}`} defaultValue={shown[0].key}>
+        <Tabs key={`${role}-${player.id}-${initial}`} defaultValue={initial}>
           <div data-tour="profile-tabs">
             <TabsList aria-label="Player profile sections">
               {shown.map((t) => (
@@ -744,6 +914,7 @@ export function PlayerProfile({ id }: { id: string }) {
               {t.key === "health" ? <HealthTab player={player} /> : null}
               {t.key === "academics" ? <AcademicsTab player={player} /> : null}
               {t.key === "compliance" ? <ComplianceTab player={player} /> : null}
+              {t.key === "welfare" ? <WelfareTab player={player} /> : null}
             </TabsContent>
           ))}
         </Tabs>
