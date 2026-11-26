@@ -1,5 +1,6 @@
 "use client";
 
+import Link from "next/link";
 import { useMemo, useState } from "react";
 import { ArrowLeft, ArrowRight, Check, Columns3, Info, RefreshCw, Rows3, Send, UserPlus } from "lucide-react";
 import { Avatar, Empty, Notice, NoAccess, PageHeader, PositionChip } from "@/components/common";
@@ -149,7 +150,7 @@ export default function PipelinePage() {
                           </div>
                         </li>
                       ))}
-                      {list.length === 0 ? <li className="px-1 py-4 text-center text-xs text-muted">No players at this stage</li> : null}
+                      {list.length === 0 ? <li className="px-1 py-4 text-center text-xs text-muted">No players at this stage yet. Move a player here with the arrows on his card.</li> : null}
                     </ul>
                   </section>
                 );
@@ -269,7 +270,12 @@ export default function PipelinePage() {
               ))}
             </tbody>
           </table>
-          {db.reinforcements.length === 0 ? <Empty>No gaps in the depth chart right now.</Empty> : null}
+          {db.reinforcements.length === 0 ? <Empty>
+              No gaps in the depth chart right now.{" "}
+              <Link href="/depth-chart" className="font-medium text-accent hover:underline">
+                Open the depth chart
+              </Link>
+            </Empty> : null}
         </div>
       </Card>
 

@@ -1,7 +1,8 @@
 "use client";
 
 import { useMemo, useState } from "react";
-import { Activity, Check, HeartPulse, Info, Plus, ShieldAlert, X } from "lucide-react";
+import Link from "next/link";
+import { Activity, Check, HeartPulse, Info, Plus, ShieldAlert, TriangleAlert, X } from "lucide-react";
 import { CartesianGrid, Line, LineChart, ReferenceArea, ResponsiveContainer, Tooltip, XAxis, YAxis } from "recharts";
 import { Empty, Kpi, Notice, PageHeader, PlayerCell, PositionChip, StatusPill } from "@/components/common";
 import { Badge } from "@/components/ui/badge";
@@ -10,6 +11,7 @@ import { Card, CardContent, CardDescription, CardHeader, CardTitle } from "@/com
 import { Dialog, DialogContent, DialogFooter } from "@/components/ui/dialog";
 import { Field, Input, Select } from "@/components/ui/input";
 import { ALERT_REASON_LABEL, RTP_STAGES, type Injury, type Player, type RtpStage, type TrainingItem } from "@/data/types";
+import { approveAlert } from "@/lib/actions";
 import { fmtDate, isoIn, relDay } from "@/lib/dates";
 import { can } from "@/lib/permissions";
 import { useApp } from "@/lib/store";
@@ -181,7 +183,7 @@ function GrowthTracker({ players }: { players: Player[] }) {
 const avg = (ns: number[]) => (ns.length ? ns.reduce((a, b) => a + b, 0) / ns.length : 0);
 
 export default function HealthPage() {
-  const { db, update, role, visiblePlayers, toast, team } = useApp();
+  const { db, update, role, visiblePlayers, toast, team, persona } = useApp();
   const [logOpen, setLogOpen] = useState(false);
   const full = can(role, "viewMedicalDetail");
   const ids = useMemo(() => new Set(visiblePlayers.map((p) => p.id)), [visiblePlayers]);
@@ -255,7 +257,16 @@ export default function HealthPage() {
   };
 
   const setAlert = (id: string, status: "approved" | "dismissed") => {
-    update((d) => ({ ...d, alerts: d.alerts.map((a) => (a.id === id ? { ...a, status } : a)) }));
+    const alert = alerts.find((a) => a.id === id);
+    if (status === "approved") {
+      update((d) => approveAlert(d, id, persona.staffId ? { id: persona.staffId, name: persona.name } : undefined));
+      if (alert?.capMinutes) {
+        toast(`Approved. ${byId.get(alert.playerId)?.name ?? "Player"} is capped at ${alert.capMinutes} match minutes. The depth chart and staff board are updated.`);
+        return;
+      }
+    } else {
+      update((d) => ({ ...d, alerts: d.alerts.map((a) => (a.id === id ? { ...a, status } : a)) }));
+    }
     toast(status === "approved" ? "Suggestion approved. Coaches see the change on the staff board." : "Alert dismissed.", status === "approved" ? "success" : "info");
   };
 
@@ -313,7 +324,17 @@ export default function HealthPage() {
           <ul className="divide-y divide-line">
             {injuries.length === 0 ? (
               <li>
-                <Empty>No injuries logged for this group.</Empty>
+                <Empty>
+                  No injuries this week. Everyone in this group is available.
+                  {can(role, "logInjury") ? (
+                    <>
+                      {" "}
+                      <button type="button" className="font-medium text-accent hover:underline" onClick={() => setLogOpen(true)}>
+                        Log an injury
+                      </button>
+                    </>
+                  ) : null}
+                </Empty>
               </li>
             ) : null}
             {injuries.map((inj) => {
@@ -356,19 +377,34 @@ export default function HealthPage() {
           <ul className="max-h-[640px] divide-y divide-line overflow-y-auto">
             {alerts.length === 0 ? (
               <li>
-                <Empty>No prevention alerts for this group.</Empty>
+                <Empty>
+                  No open alerts for this group.{" "}
+                  <Link href="/players" className="font-medium text-accent hover:underline">
+                    Review players
+                  </Link>
+                </Empty>
               </li>
             ) : null}
             {[...alerts]
-              .sort((a, b) => Number(a.status !== "open") - Number(b.status !== "open"))
+              .sort(
+                (a, b) =>
+                  Number(a.status !== "open") - Number(b.status !== "open") || Number(b.severity === "high") - Number(a.severity === "high"),
+              )
               .map((a) => {
                 const p = byId.get(a.playerId);
                 if (!p) return null;
                 return (
-                  <li key={a.id} className="px-4 py-3">
+                  <li key={a.id} className="px-4 py-3" data-tour={a.capMinutes && p.hero ? "hero-alert" : undefined}>
                     <div className="flex flex-wrap items-start justify-between gap-2">
                       <PlayerCell player={p} href={`/players/${p.id}`} sub={`${p.team} · ${p.position} · ${relDay(a.date)}`} />
-                      <Badge tone="warning">Why: {ALERT_REASON_LABEL[a.reason]}</Badge>
+                      <span className="flex flex-wrap items-center gap-1.5">
+                        {a.severity === "high" ? (
+                          <Badge tone="danger">
+                            <TriangleAlert aria-hidden="true" /> High
+                          </Badge>
+                        ) : null}
+                        <Badge tone="warning">Why: {ALERT_REASON_LABEL[a.reason]}</Badge>
+                      </span>
                     </div>
                     <p className="mt-2 text-sm text-ink">{a.detail}</p>
                     <p className="mt-1 rounded-lg border border-line bg-raised px-2.5 py-2 text-sm text-ink">
@@ -425,6 +461,7 @@ export default function HealthPage() {
                   <th>Player</th>
                   <th>Sleep</th>
                   <th>Soreness</th>
+                  <th>Energy</th>
                   <th>Mood</th>
                   <th>7 day avg (sleep / soreness / mood)</th>
                 </tr>
@@ -437,6 +474,7 @@ export default function HealthPage() {
                     </td>
                     <td>{flag(latest.sleep <= 2, latest.sleep)}</td>
                     <td>{flag(latest.soreness >= 4, latest.soreness)}</td>
+                    <td>{latest.energy ? flag(latest.energy <= 2, latest.energy) : <span className="text-muted">Not logged</span>}</td>
                     <td>{flag(latest.mood <= 2, latest.mood)}</td>
                     <td className="tabular-nums text-muted">
                       {sleep.toFixed(1)} / {soreness.toFixed(1)} / {mood.toFixed(1)}
@@ -446,7 +484,14 @@ export default function HealthPage() {
               </tbody>
             </table>
           </div>
-          {wellnessRows.length === 0 ? <Empty>No check-ins yet.</Empty> : null}
+          {wellnessRows.length === 0 ? (
+            <Empty>
+              No check-ins yet. Players check in from their phone each morning.{" "}
+              <Link href="/reminders" className="font-medium text-accent hover:underline">
+                Open reminders
+              </Link>
+            </Empty>
+          ) : null}
         </Card>
       </div>
 

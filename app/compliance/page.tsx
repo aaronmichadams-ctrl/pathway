@@ -203,7 +203,18 @@ export default function CompliancePage() {
               })}
             </tbody>
           </table>
-          {open.length === 0 ? <Empty>Nothing overdue or due soon.</Empty> : null}
+          {open.length === 0 ? <Empty>
+              No open compliance items.{" "}
+              {group !== "all" ? (
+                <button type="button" className="font-medium text-accent hover:underline" onClick={() => setGroup("all")}>
+                  Show all groups
+                </button>
+              ) : (
+                <Link href="/settings#requirements" className="font-medium text-accent hover:underline">
+                  Review requirement rules
+                </Link>
+              )}
+            </Empty> : null}
         </div>
       </Card>
 

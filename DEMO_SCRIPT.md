@@ -1,98 +1,114 @@
 # Pathway: 5-minute demo script
 
-For presenting to an academy director. Works on a laptop or a phone. Everything on screen is sample data, and the banner at the top says so.
+For presenting to an academy director. The walkthrough follows one fictional player, **Marcus Reed** (U15, #6, central midfielder), from a coach's voice note to the parent's phone, and ends on the pilot plan.
+
+Everything on screen is sample data, and the banner at the top says so.
 
 **Before you start**
 
-- Open the site and stay on the Dashboard. Make sure "View as" in the top bar says Academy Director.
-- You can run the whole thing with the "Start demo tour" button (8 steps, it switches role and page for you). The script below follows the same order, so you can also click through by hand.
-- If you imported a roster, go to Settings, Roster import, and restore the sample roster first.
+- Open the site on the Dashboard with "View as" set to Academy Director.
+- Click **Start demo tour**. The tour has 9 steps and switches role and page for you. This script follows the same order.
+- If you skip an action (recording the note, approving the alert), the tour does it for you when you click Next, so later steps always show the result.
+- To run it again, use **Reset demo** at the end of the tour or in Settings.
 
 ---
 
 ## 0:00 Open with the problem (20 seconds)
 
-> "An academy runs on what staff know about each player. Today that knowledge sits in notebooks, group chats, spreadsheets, Hudl and people's heads. Pathway puts it in one place, and it gets there without asking coaches to do more typing."
+> "An academy runs on what staff know about each player. Today that knowledge sits in notebooks, group chats, spreadsheets and people's heads. I want to show you one player, Marcus Reed, and how what five different staff know about him ends up in one place without anyone doing extra typing."
 
-## 0:20 Director dashboard (40 seconds)
+## 0:20 Step 1: Dashboard (30 seconds)
 
-Role: **Academy Director**. Page: **Dashboard**.
+Role: **Academy Director**.
 
-- Point at the KPI row: active players, coach notes this week, plans up to date, growth-phase flags, compliance rate, players needing academic support.
-- Scroll to the table by team and the curriculum coverage bars.
+- KPI row: active players, coach notes this week, plans up to date, growth-phase flags, compliance, academic support.
+- Point at the curriculum coverage chart. It reads from the methodology, not from a fixed target.
 
-> "This is your Monday morning. Which age groups are being logged, where plans have gone stale, and whether we are actually coaching all four corners or just the technical one."
+> "This is your Monday morning across every age group."
 
-## 1:00 Coach voice note (50 seconds)
+## 0:50 Step 2: Methodology builder (35 seconds)
 
-Role: **Head Coach** (Colby Childress, U16). Page: **Voice note**.
+Role: **Academy Director**. Page: **Methodology**.
 
-- Hold the record button for three or four seconds and release.
-- Show the transcript and the extracted cards. Edit one, remove one, tap "Confirm and save".
+- The game model by the four moments. The tour opens **Defending in transition: counter-press within 5 seconds**.
+- Show the curriculum grid: Introduce, Develop, Master by age group. The Director edits it. Coaches only view it.
 
-> "This is the whole ask of a coach: hold a button on the walk back to the locker room. The note is split by player, tagged by corner, and lands on each player's timeline. The coach confirms every card, so nothing is saved that he did not say."
+> "Your game model lives here. Every note, focus area and session can link back to a principle, so you can see whether what is written on this page is what is being coached on the field."
+
+## 1:25 Step 3: Voice note (40 seconds)
+
+Role: **U15 Head Coach** (Steven Covino). Page: **Voice note**.
+
+- Hold the record button for three seconds and release.
+- The transcript reads: "Marcus was brave on the ball today, still drifting central when we lose it."
+- Two cards appear: one positive, one focus, the second tagged **Defending in transition**. Tap **Confirm and save**.
+
+> "That is the whole ask of a coach. Hold a button on the walk back in. He confirms every card, so nothing is saved that he did not say."
 
 Be straight about it: the transcription in this demo is simulated. In the pilot it is real speech to text.
 
-## 1:50 Player profile and staff board (50 seconds)
+## 2:05 Step 4: Marcus's profile (25 seconds)
 
-Page: **Players**, open the highlighted U16 midfielder (the tour opens him for you). Then **Staff board**.
+- The new observations are at the top of his timeline, linked to the principle. Click the chip to show it opens the methodology page.
 
-- Profile: tabs for plan, observations, film, health, academics, compliance. Point at the orange bars in the load chart.
-- Staff board: every department's priorities for this one player, with the growth-phase load limit sitting on top as a constraint. Click "Approve weekly list".
+> "Thirty seconds after training, it is on his record and tied to the game model."
 
-> "He is growing fast, so Performance has capped his load. That limit overrides the training items underneath it. The head coach still owns the final list for the week."
+## 2:30 Step 5: Staff board (35 seconds)
 
-## 2:40 Depth chart (30 seconds)
+- Covino: defending in transition. Joel McIlroy: communication improving. Ashton Miller: grew 2 cm in 6 weeks, reduce sprint load. The IDP coach: receiving on the half turn. Javier Perez: on track, review at the next block.
+- The load limit sits on top as a constraint. Click **Approve weekly list**.
 
-Page: **Depth chart**.
+> "Five people know something about Marcus. This is the first time they are all looking at the same page. Performance sets the limit, the head coach owns the list."
 
-- The injured center back is locked out with a red pill. One player is minutes-capped, one is playing up from the U15s.
-- Switch formation once. Toggle "Compare last XI". Click "Publish to staff".
+## 3:05 Step 6: Health and load (30 seconds)
 
-> "Availability is live from the medical room. Nobody picks a team off an out-of-date list."
+Role: **Performance Coach** (Ashton Miller).
 
-## 3:10 Health alert (30 seconds)
+- The high alert for Marcus: rapid growth plus a sprint load spike, suggested 60 minute cap. Read the reason out loud. Click **Approve**.
 
-Role: **Performance Coach**. Page: **Health and load**.
+> "The system suggests, staff decide. Every alert says why it fired."
 
-- Open a prevention alert and read the reason it fired and the suggested action. Approve one.
+## 3:35 Step 7: Depth chart (20 seconds)
 
-> "The system suggests, staff decide. Every alert says why it fired. Nothing changes a player's week without a person approving it."
+Role: **U15 Head Coach**.
 
-## 3:40 Academics (30 seconds)
+- Marcus is still the first-choice DM, now with an orange **Capped 60 min** badge.
 
-Role: **Player Welfare and Education**. Page: **Academics**.
+> "Ashton approved that one minute ago. The head coach did not need a text message to find out."
 
-- KPIs, the travel alert for the upcoming U16 trip, and the players needing support table.
-- Switch "View as" to Head Coach for two seconds to show that a coach only sees on track or needs support, never grades.
+## 3:55 Step 8: Parent report (30 seconds)
 
-> "Stewart sees school next to the football calendar, including which missing assignments line up with travel days. Coaches get the signal without the grades."
+Role: **Parent**. Best on a phone or a narrow window.
 
-## 4:10 Parent report (30 seconds)
+- Plain-language summary: he is in a growth phase and his load is lighter for now. Three focus areas, clips, attendance of 14 of 16 sessions, "Message coach".
 
-Role: **Parent**. Page: **Monthly report**. Best shown on a phone or a narrow window.
+> "Same facts, written for a family. A parent only ever sees their own child."
 
-- Plain-language summary, three focus areas, clips, attendance, the friendly growth note, "Message coach".
+## 4:25 Step 9: Pilot plan (35 seconds)
 
-> "Families get one clear page a month. A parent only ever sees their own child."
+Role: **Academy Director**. Page: **Pilot plan**.
 
-## 4:40 Close (20 seconds)
+- Scope: U15 and U16 for 10 weeks. Weekly staff time. Success measures: staff logging coverage of 80% or more, plans up to date, parent report open rate, staff feedback score.
+- Point at **Schedule a kickoff**.
 
-Switch back to **Academy Director**.
-
-- Mention in one line each: Travel (consent blockers stop a roster being finalized), Compliance (SafeSport auto-assigned at 18, audit export), Pipeline (partner club intake and reinforcements for depth gaps).
-
-> "What you saw runs on sample data. The pilot is one age group for eight weeks. We load the real roster through the import page once the club and the parents have signed off, and we measure one thing first: are players being logged every week."
+> "What you saw runs on sample data. The pilot is two age groups for ten weeks, and we measure one thing first: are players being logged every week. If that works, everything else you saw follows from it."
 
 ---
+
+## If you have two more minutes
+
+- **Ask Pathway**: press Cmd+K (Ctrl+K on Windows) and click "Who is missing travel consent for this weekend?"
+- **Calendar**: open a training session, mark one player late. Attendance is one tap and feeds the parent report.
+- **Matches**: the minutes chart flags players under 40% of available minutes.
+- **Progression**: "Every player gets a pathway, whether pro or college."
+- **Privacy and data**: who sees what, consent counts, export and delete.
 
 ## Questions you should expect
 
 | Question | Honest answer |
 |---|---|
-| Is this real data? | No. Players are fictional. Staff names and titles come from the public academy staff page and only appear as authors of neutral or positive notes and as task owners. |
+| Is this real data? | No. Marcus Reed and every other player are fictional. Staff names and titles come from the public academy staff page and only appear as authors of neutral or positive notes and as task owners. |
 | Does it connect to Hudl? | Clips are linked by URL today. A direct integration needs a partnership with Hudl. |
-| Is the AI real? | In this demo the voice note is simulated with prewritten transcripts. The alerts are rule-based on the sample data. |
-| Who can see medical and school data? | Access follows the permissions matrix in Settings. Use "View as" to show any role live. |
-| What about SafeSport and minors' data? | Requirements are editable rules. Real player data is only loaded with parent consent and club approval, and none is stored in the code repository. |
+| Is the AI real? | In this demo the voice note is simulated with prewritten transcripts, Ask Pathway answers six prepared questions from the sample data, and alerts are rule-based. No external AI service is called. |
+| Who can see medical, school and welfare data? | Access follows the permissions matrix on the Privacy and data page. Welfare notes are visible only to the Psychologist, the Player Welfare and Education Officer and the Academy Director. Use "View as" to show any role live. |
+| Where would our data live? | The Privacy and data page describes the intended production setup. Those items are labelled "Planned for production". The demo stores nothing. |

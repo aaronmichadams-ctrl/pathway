@@ -69,7 +69,20 @@ export default function FilmPage() {
       </div>
       {clips.length === 0 ? (
         <div className="rounded-xl border border-line bg-surface">
-          <Empty>No clips match these filters.</Empty>
+          <Empty>
+            No clips match these filters.{" "}
+            <button
+              type="button"
+              className="font-medium text-accent hover:underline"
+              onClick={() => {
+                setQ("");
+                setSource("all");
+                setTag("all");
+              }}
+            >
+              Clear filters
+            </button>
+          </Empty>
         </div>
       ) : (
         <div className="grid gap-4 sm:grid-cols-2 lg:grid-cols-3 xl:grid-cols-4">

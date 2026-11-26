@@ -1,13 +1,18 @@
 "use client";
 
+import Link from "next/link";
+import { useSearchParams } from "next/navigation";
 import { useEffect, useMemo, useRef, useState } from "react";
 import { Check, Loader2, Mic, Pencil, RotateCcw, Sparkles, Square, Trash2 } from "lucide-react";
-import type { Corner, Observation, Player } from "@/data/types";
-import { isoIn } from "@/lib/dates";
+import { principleFor } from "@/data/principles";
+import { TEAMS, type Corner, type Player, type TeamKey } from "@/data/types";
+import { heroNoteCards, heroTranscript, saveNoteCards } from "@/lib/actions";
 import { allowedCorners, can } from "@/lib/permissions";
 import { makeRng } from "@/lib/rng";
+import { presentThisWeek } from "@/lib/selectors";
 import { useApp } from "@/lib/store";
 import { cn } from "@/lib/utils";
+import { PrincipleChip } from "@/components/methodology/PrincipleChip";
 import { Avatar, CornerTag, NoAccess, PageHeader, PositionChip, ProgressBar } from "@/components/common";
 import { Badge } from "@/components/ui/badge";
 import { Button } from "@/components/ui/button";
@@ -21,6 +26,7 @@ interface Draft {
   text: string;
   corner: Corner;
   sentiment: Sentiment;
+  principleId?: string;
 }
 interface Script {
   transcript: string;
@@ -72,7 +78,24 @@ const SCRIPTS: { intro: string; outro: string; lines: Line[] }[] = [
 ];
 
 function buildScript(round: number, squad: Player[], corners: Corner[]): Script {
-  const tpl = SCRIPTS[round % SCRIPTS.length];
+  // When Marcus Reed is in the coach's squad, his note is always the first one in the rotation.
+  const hero = squad.find((p) => p.hero);
+  const cycle = hero ? SCRIPTS.length + 1 : SCRIPTS.length;
+  const slot = round % cycle;
+  if (hero && slot === 0) {
+    return {
+      transcript: heroTranscript,
+      drafts: heroNoteCards().map((c, i) => ({
+        key: `r${round}-${i}`,
+        playerId: c.playerId,
+        text: c.text,
+        corner: corners.includes(c.corner) ? c.corner : corners[0],
+        sentiment: c.sentiment,
+        principleId: c.principleId,
+      })),
+    };
+  }
+  const tpl = SCRIPTS[hero ? slot - 1 : slot];
   const rng = makeRng(`voice-${round}-${squad.length}`);
   const available = squad.filter((p) => p.status !== "injured");
   const pool = rng.shuffle(available.length >= 4 ? available : squad);
@@ -89,7 +112,7 @@ function buildScript(round: number, squad: Player[], corners: Corner[]): Script 
   const drafts: Draft[] = tpl.lines.map((l, i) => {
     const p = take(l.gk);
     said.push(l.say(p.firstName));
-    return { key: `r${round}-${i}`, playerId: p.id, text: l.note, corner: corners.includes(l.corner) ? l.corner : corners[0], sentiment: l.sentiment };
+    return { key: `r${round}-${i}`, playerId: p.id, text: l.note, corner: corners.includes(l.corner) ? l.corner : corners[0], sentiment: l.sentiment, principleId: principleFor(l.note) };
   });
   return { transcript: [tpl.intro, ...said, tpl.outro].join(" "), drafts };
 }
@@ -97,7 +120,9 @@ function buildScript(round: number, squad: Player[], corners: Corner[]): Script 
 const fmtTime = (s: number) => `${Math.floor(s / 60)}:${String(s % 60).padStart(2, "0")}`;
 
 export default function LogPage() {
-  const { db, update, role, persona, visiblePlayers, toast } = useApp();
+  const { db, update, role, persona, visiblePlayers, team, teamLock, toast } = useApp();
+  const params = useSearchParams();
+  const teamParam = (TEAMS as string[]).includes(params.get("team") ?? "") ? (params.get("team") as TeamKey) : null;
   const corners = allowedCorners(role);
   const [phase, setPhase] = useState<"idle" | "recording" | "processing" | "review">("idle");
   const [seconds, setSeconds] = useState(0);
@@ -109,8 +134,17 @@ export default function LogPage() {
   const held = useRef(false);
   const timer = useRef<number | null>(null);
 
-  const squad = useMemo(() => [...visiblePlayers].sort((a, b) => a.name.localeCompare(b.name)), [visiblePlayers]);
-  const loggedThisWeek = squad.filter((p) => p.lastLoggedDaysAgo <= 6).length;
+  // A team passed from the calendar ("Record voice note") scopes the squad for roles that are not locked to one team.
+  const scopedTeam: TeamKey | null = teamLock ?? (teamParam && visiblePlayers.some((p) => p.team === teamParam) ? teamParam : null);
+  const squad = useMemo(() => {
+    const list = scopedTeam ? visiblePlayers.filter((p) => p.team === scopedTeam || p.playingUpTo === scopedTeam) : visiblePlayers;
+    return [...list].sort((a, b) => a.name.localeCompare(b.name));
+  }, [visiblePlayers, scopedTeam]);
+  // Only players who were present at a session this week count as needing a note.
+  const present = squad.filter((p) => presentThisWeek(db, p));
+  const loggedThisWeek = present.filter((p) => p.lastLoggedDaysAgo <= 7).length;
+  const coverage = present.length ? Math.round((loggedThisWeek / present.length) * 100) : 100;
+  const teamLabel = scopedTeam ?? (team === "All" ? "All teams" : team);
 
   useEffect(() => {
     if (phase !== "recording") return;
@@ -163,43 +197,45 @@ export default function LogPage() {
     setEditing(null);
   };
   const save = () => {
-    const stamp = db.observations.length;
-    const obs: Observation[] = drafts.map((d, i) => ({
-      id: `obs-voice-${stamp}-${i}`,
-      playerId: d.playerId,
-      authorId: persona.staffId ?? "",
-      authorName: persona.name,
-      authorRole: persona.title,
-      corner: d.corner,
-      source: "voice",
-      sentiment: d.sentiment,
-      text: d.text.trim(),
-      date: isoIn(0),
-    }));
-    const ids = new Set(obs.map((o) => o.playerId));
-    update((d) => ({
-      ...d,
-      observations: [...obs, ...d.observations],
-      players: d.players.map((p) => (ids.has(p.id) ? { ...p, lastLoggedDaysAgo: 0 } : p)),
-    }));
-    toast(`${obs.length} ${obs.length === 1 ? "observation" : "observations"} saved to ${ids.size} player ${ids.size === 1 ? "timeline" : "timelines"}`);
+    const cards = drafts.map((d) => ({ playerId: d.playerId, text: d.text.trim(), corner: d.corner, sentiment: d.sentiment, principleId: d.principleId ?? principleFor(d.text) }));
+    const ids = new Set(cards.map((c) => c.playerId));
+    update((d) => saveNoteCards(d, cards, { id: persona.staffId ?? "", name: persona.name, role: persona.title }));
+    toast(`${cards.length} ${cards.length === 1 ? "observation" : "observations"} saved to ${ids.size} player ${ids.size === 1 ? "timeline" : "timelines"}`);
     reset();
   };
 
   const recording = phase === "recording";
   return (
     <div className="mx-auto max-w-xl">
-      <PageHeader title="Voice note" subtitle="Hold the button and talk through the session. Pathway turns it into tagged observations per player." />
+      <PageHeader
+        title="Voice note"
+        subtitle="Hold the button and talk through the session. Pathway turns it into tagged observations per player."
+        actions={<Badge tone="info">Team: {teamLabel}</Badge>}
+      />
 
       <Card className="mb-4">
         <CardContent>
-          <div className="mb-1.5 flex items-center justify-between text-sm">
-            <span className="text-ink">
-              Logged {loggedThisWeek} of {squad.length} players this week
-            </span>
-            <span className="text-muted">{Math.round((loggedThisWeek / squad.length) * 100)}%</span>
-          </div>
-          <ProgressBar value={(loggedThisWeek / squad.length) * 100} label="Logging coverage this week" />
+          {present.length === 0 ? (
+            <p className="text-sm text-muted">
+              No players were marked present at a session this week, so nobody is waiting for a note.{" "}
+              <Link href="/calendar" className="font-medium text-accent hover:underline">
+                Open the calendar
+              </Link>
+            </p>
+          ) : (
+            <>
+              <div className="mb-1.5 flex items-center justify-between gap-2 text-sm">
+                <span className="text-ink">
+                  Logged {loggedThisWeek} of {present.length} players this week
+                </span>
+                <span className="text-muted">{coverage}%</span>
+              </div>
+              <ProgressBar value={coverage} label="Logging coverage this week" />
+              <p className="mt-1.5 text-xs text-muted">
+                {loggedThisWeek === present.length ? "All players logged this week. Nice work." : "Only players who were present at a session this week are counted."}
+              </p>
+            </>
+          )}
         </CardContent>
       </Card>
 
@@ -341,7 +377,7 @@ export default function LogPage() {
                               </Select>
                             </Field>
                             <Field label="Note" htmlFor={`${d.key}-text`}>
-                              <Textarea id={`${d.key}-text`} value={d.text} onChange={(e) => patch(d.key, { text: e.target.value })} />
+                              <Textarea id={`${d.key}-text`} value={d.text} onChange={(e) => patch(d.key, { text: e.target.value, principleId: undefined })} />
                             </Field>
                             <div className="grid grid-cols-2 gap-2.5">
                               <Field label="Corner" htmlFor={`${d.key}-corner`}>
@@ -368,6 +404,7 @@ export default function LogPage() {
                               <CornerTag corner={d.corner} />
                               <Badge tone={d.sentiment === "positive" ? "success" : "accent"}>{d.sentiment === "positive" ? "Positive" : "Focus"}</Badge>
                               <Badge>Voice note</Badge>
+                              <PrincipleChip principleId={d.principleId ?? principleFor(d.text)} />
                             </div>
                           </>
                         )}

@@ -55,12 +55,16 @@ npx vercel deploy --prod
 | Route | Page |
 |---|---|
 | `/` | Dashboard (role-aware) with the "Start demo tour" button |
+| `/methodology` | Methodology builder: game model, principles, curriculum grid by age group, coverage |
+| `/calendar` | Weekly calendar per team, session drawer, one-tap attendance |
 | `/players` | Players list with filters and search |
-| `/players/[id]` | Player profile: Overview, Development plan, Observations, Film, Health and load, Academics, Compliance |
-| `/log` | Coach voice note (mobile-first, simulated transcription) |
+| `/players/[id]` | Player profile: Overview, Development plan, Observations, Film, Health and load, Academics, Compliance, Welfare (`?tab=` opens a tab) |
+| `/log` | Coach voice note (mobile-first, simulated transcription, `?team=` preselects a team) |
 | `/staff-board` | Staff board per player (`?player=<id>`), weekly training list and approvals |
 | `/film` | Clip library and "Link clip" |
 | `/depth-chart` | Pitch view, formation switcher, drag and drop depth table, bench |
+| `/matches` | Season matches, match reports, minutes distribution |
+| `/progression` | Pathway stages, players playing up, next-step list, college pathway |
 | `/travel` | Travel rosters, consent blockers, export and notify |
 | `/health` | Health and load: injuries, return to play, prevention alerts, growth, wellness |
 | `/reminders` | Reminder queue for the current role and logging coverage |
@@ -69,9 +73,13 @@ npx vercel deploy --prod
 | `/pipeline` | Partner club intake board and reinforcements |
 | `/reports` | Parent report status by player |
 | `/report/[playerId]` | Parent report (mobile-first) |
-| `/wellness` | Player wellness check-in |
-| `/settings` | Reminder toggles, compliance rules, permissions matrix, staff directory |
+| `/checkin` | Player daily check-in (mobile-first): sleep, soreness, energy, mood |
+| `/privacy` | Privacy and data: who sees what, consent, ownership, export and delete |
+| `/pilot` | Pilot plan and "Schedule a kickoff" |
+| `/settings` | Reminder toggles, compliance rules, permissions matrix, staff directory, Reset demo |
 | `/settings/import` | Roster import from CSV |
+
+The top search bar opens a command palette (Cmd+K or Ctrl+K). Its first section, "Ask Pathway", answers six suggested questions from the seeded data. No external AI service is called.
 
 ## How the role switcher works
 
@@ -91,24 +99,51 @@ The rules live in one file, `lib/permissions.ts`:
 | Role | Persona in the demo | Adds items | Sees | Approves |
 |---|---|---|---|---|
 | Academy Director | Javier Perez | Pathway notes | Everything | Plans, staff access |
-| Head Coach | Colby Childress (U16) | Everything for own team | Full profiles, own team | Final weekly training list, depth chart |
-| Assistant Coach | Jordan Bell (U16) | Technical, tactical, psychological | Full profiles, own team | No |
+| Head Coach | Steven Covino (U15) | Everything for own team | Full profiles, own team | Final weekly training list, depth chart |
+| Assistant Coach | Joel McIlroy (U15) | Technical, tactical, psychological | Full profiles, own team | No |
 | Goalkeeper Coach | Zack Schultze | GK items, GKs only | GK profiles, all teams | GK focus areas |
-| Performance Coach | Tomaz Marinelli | Load, growth, wellness | Full profiles | Load limits (override training items) |
+| Performance Coach | Ashton Miller | Load, growth, wellness | Full profiles | Load limits (override training items) |
 | IDP Coach | Sample staff (fictional) | Individual session goals | Assigned players | Own IDP plans |
 | Medical | Macy Franklin | Injuries, return to play | Full medical | Return-to-play stages |
 | Player Welfare and Education | Stewart Lathan | Academics, welfare notes | Grades, all players | Academic support plans |
+| Psychologist | Cristina Lazaro | Welfare check-ins | Welfare notes, all players | Welfare follow-ups |
 | Admin | Christina Fouch | Compliance items | Compliance, travel | Requirement rules |
 | Scout | Michael Lynch | Pipeline notes | Pipeline | No |
-| Parent | Fictional guardian | Nothing | Own child: report, status only | No |
-| Player | Fictional U16 player | Wellness check-in | Own goals and clips | No |
+| Parent | Fictional guardian of Marcus Reed | Nothing | Own child: report, status only | No |
+| Player | Marcus Reed (fictional, U15) | Wellness check-in | Own goals and clips | No |
 
-The guided tour (`components/shell/TourOverlay.tsx`) switches role automatically at each of its 8 steps.
+Additional rules beyond the matrix:
+
+- The Methodology page is edited by the Academy Director, viewed by coaches, and hidden from parents and players.
+- Welfare check-in notes are visible only to the Psychologist, the Player Welfare and Education Officer and the Academy Director. Every other role sees "Welfare: no action needed" or "Welfare: follow-up scheduled".
+- Attendance is marked by the Head Coach, Assistant Coach and Director. Match ratings are edited by the Head Coach.
+
+## The hero storyline and the guided tour
+
+One fictional player, **Marcus Reed** (U15, #6, central midfielder, right foot, born in Q4), has hand-written data in `data/hero.ts` instead of random values, so his story is the same on every page: the coach's voice note, the staff board entries, the high growth alert with a suggested 60 minute cap, his place as first-choice DM on the depth chart, his parent report and his academics at Atlanta International School.
+
+The tour (`components/shell/TourOverlay.tsx`) follows him through 9 steps and switches role at each one:
+
+1. Dashboard (Academy Director)
+2. Methodology builder (Academy Director): the "Defending in transition" principle
+3. Voice note (U15 Head Coach): record and confirm the note about Marcus
+4. Marcus's profile: the new observation in his timeline, linked to the principle
+5. Staff board (U15 Head Coach): all staff inputs, weekly list approval
+6. Health and load (Performance Coach): approve the growth alert
+7. Depth chart (U15 Head Coach): Marcus now shows the minutes cap
+8. Parent report (Parent)
+9. Pilot plan
+
+Actions in the tour change client state through shared functions in `lib/actions.ts`, so later steps show the result. If the presenter skips an action, the tour applies it when moving on.
+
+**Reset demo** (in Settings, on the Pilot plan page and at the end of the tour) rebuilds the seeded state and returns to the Academy Director view.
 
 ## Data
 
 - `data/generate.ts` builds the whole dataset from a seeded generator (`lib/rng.ts`). The same seed gives the same players, notes and statuses on every build.
 - Every date is an offset from today (`lib/dates.ts`), and the dataset is built in the browser on load, so the demo never looks stale.
+- Methodology principles (`data/principles.ts`) are linked from observations, focus areas, training items and session plans through an optional `principleId`. The dashboard coverage chart reads from these links.
+- Four weeks of sessions, attendance and eight weeks of matches are seeded for every team (`data/extras.ts`). Attendance stores exceptions only: no entry means Present, and injured players show as Rehab.
 - State is consistent across pages: a player who is injured is locked out of the depth chart, marked not traveling on the trip, listed on the health page and described that way in the parent report. Demo actions (saving a voice note, logging an injury, approving a list) update the shared in-memory store in `lib/store.tsx` and reset on reload.
 
 ## Import a real roster (for the pilot)
@@ -129,7 +164,9 @@ The roster is parsed in the browser and kept in `localStorage` for that browser 
 - **Staff names and titles are real**, taken from the public page atlutd.com/academy/staff, with two framing choices made for the demo: Javier Perez is shown as Academy Director (his listed title is Director of Methodology, shown as "Academy Director · Methodology"), and Stewart Lathan leads schooling as Player Welfare and Education Officer. The site lists no IDP role, so the IDP Coach is fictional and marked "Sample staff".
 - **Rule for real staff:** they appear only as authors of neutral or positive coaching notes and as owners of tasks. They always show as fully compliant. Overdue background checks, expiring certifications and similar items belong only to fictional records marked "Sample staff". This is enforced in `data/generate.ts`.
 - **Partner clubs:** Concorde Fire is named only as an organization. All partner-club players are fictional. Partner clubs share data with parent consent. Check MLS NEXT and ECNL rules before contacting players.
-- **AI features are simulated.** The voice note uses prewritten transcripts with no speech recognition or API calls. Prevention alerts are suggestions only, and staff approve every change.
+- **Welfare notes** are neutral and general by design. The seeded data contains no diagnoses and no sensitive personal details.
+- **College names** on the Progression page are real institutions used only as sample targets for fictional players. No real Atlanta United 2 or first-team player names appear anywhere.
+- **AI features are simulated.** The voice note uses prewritten transcripts with no speech recognition or API calls. Ask Pathway answers prepared questions from the seeded data. Prevention alerts are suggestions only, and staff approve every change.
 - Clips are placeholders. Direct Hudl integration requires a partnership; links work today.
 
 See `DEMO_SCRIPT.md` for a 5-minute walkthrough.

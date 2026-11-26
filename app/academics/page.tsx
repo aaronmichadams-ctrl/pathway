@@ -1,5 +1,6 @@
 "use client";
 
+import Link from "next/link";
 import { useMemo } from "react";
 import { BookOpen, Bus, Check, Cloud, Info, Laptop, TrendingDown, TrendingUp, Upload } from "lucide-react";
 import { Empty, Kpi, Notice, PageHeader, PlayerCell } from "@/components/common";
@@ -230,7 +231,12 @@ export default function AcademicsPage() {
               </tbody>
             </table>
           )}
-          {(grades ? need.length : rows.length) === 0 ? <Empty>No players to show for this view.</Empty> : null}
+          {(grades ? need.length : rows.length) === 0 ? <Empty>
+              {grades ? "No players need academic support right now. Nice work." : "No players to show for this view."}{" "}
+              <Link href="/players" className="font-medium text-accent hover:underline">
+                Open the player list
+              </Link>
+            </Empty> : null}
         </div>
       </Card>
 
@@ -295,7 +301,12 @@ export default function AcademicsPage() {
             ))}
             {sessions.length === 0 ? (
               <li>
-                <Empty>No sessions scheduled.</Empty>
+                <Empty>
+                  No sessions scheduled this week.{" "}
+                  <Link href="/calendar" className="font-medium text-accent hover:underline">
+                    Open the calendar
+                  </Link>
+                </Empty>
               </li>
             ) : null}
           </ul>

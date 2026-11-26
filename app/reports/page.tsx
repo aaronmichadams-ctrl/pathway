@@ -58,7 +58,12 @@ export default function ReportsPage() {
           </Field>
         </div>
         {rows.length === 0 ? (
-          <Empty>No reports match this filter.</Empty>
+          <Empty>
+            No reports match this filter.{" "}
+            <button type="button" className="font-medium text-accent hover:underline" onClick={() => setStatus("all")}>
+              Show all reports
+            </button>
+          </Empty>
         ) : (
           <div className="overflow-x-auto">
             <table className="tbl">

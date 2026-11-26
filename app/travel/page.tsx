@@ -1,5 +1,6 @@
 "use client";
 
+import Link from "next/link";
 import { useState } from "react";
 import { BellRing, CheckCircle2, Lock, Plus, Printer, TriangleAlert } from "lucide-react";
 import { Empty, Notice, PageHeader, PlayerCell, PositionChip, ProgressBar, StatusPill } from "@/components/common";
@@ -143,7 +144,18 @@ export default function TravelPage() {
       <>
         {header}
         <Card>
-          <Empty>No trips planned for this team. {canManage ? "Create a trip to build a roster from the depth chart." : ""}</Empty>
+          <Empty>
+            No trips planned for this team.{" "}
+            {canManage ? (
+              <button type="button" className="font-medium text-accent hover:underline" onClick={() => setOpen(true)}>
+                Create a trip from the depth chart
+              </button>
+            ) : (
+              <Link href="/calendar" className="font-medium text-accent hover:underline">
+                Open the calendar
+              </Link>
+            )}
+          </Empty>
         </Card>
         {dialog}
       </>

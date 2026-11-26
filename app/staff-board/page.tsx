@@ -13,6 +13,8 @@ import { Field, Select, Textarea } from "@/components/ui/input";
 import type { Corner, Player, RoleKey, Staff, TrainingItem } from "@/data/types";
 import { allowedCorners, can, ROLE_BY_KEY } from "@/lib/permissions";
 import { useApp } from "@/lib/store";
+import { principleFor } from "@/data/principles";
+import { PrincipleChip } from "@/components/methodology/PrincipleChip";
 
 const PRIORITY_RANK = { high: 0, medium: 1, low: 2 } as const;
 const PRIORITY_TONE: Record<TrainingItem["priority"], Tone> = { high: "danger", medium: "warning", low: "neutral" };
@@ -105,6 +107,8 @@ export default function StaffBoardPage() {
       constraint: canFlagLimit && form.get("constraint") === "on",
       approved: false,
     };
+    const chosen = String(form.get("principle") ?? "auto");
+    if (!item.constraint) item.principleId = chosen === "auto" ? principleFor(note) : chosen || undefined;
     update((d) => ({
       ...d,
       trainingItems: [...d.trainingItems, item],
@@ -137,6 +141,7 @@ export default function StaffBoardPage() {
         </div>
         <div className="flex flex-wrap items-center gap-1.5">
           <CornerTag corner={i.corner} />
+          <PrincipleChip principleId={i.principleId} />
           {limited ? (
             <Badge tone="warning">
               <ShieldAlert aria-hidden="true" /> Limited by constraint
@@ -208,6 +213,7 @@ export default function StaffBoardPage() {
                         <li key={i.id} className="text-[13px] leading-snug text-ink">
                           <span className="mr-1.5 inline-flex gap-1 align-middle">
                             {i.constraint ? <Badge tone="danger">Load limit</Badge> : <CornerTag corner={i.corner} />}
+                            <PrincipleChip principleId={i.principleId} />
                           </span>
                           {i.note}
                           {i.raisedById !== c.staff?.id ? <span className="text-muted"> ({i.raisedByName})</span> : null}
@@ -314,6 +320,17 @@ export default function StaffBoardPage() {
             </div>
             <Field label="Note" htmlFor="ti-note">
               <Textarea id="ti-note" name="note" required placeholder="What should he work on this week, and when?" />
+            </Field>
+            <Field label="Methodology principle" htmlFor="ti-principle">
+              <Select id="ti-principle" name="principle" defaultValue="auto">
+                <option value="auto">Match from the note</option>
+                <option value="">None</option>
+                {db.principles.map((pr) => (
+                  <option key={pr.id} value={pr.id}>
+                    {pr.name}
+                  </option>
+                ))}
+              </Select>
             </Field>
             <Field label="Linked film (optional)" htmlFor="ti-clip">
               <Select id="ti-clip" name="clip" defaultValue="">

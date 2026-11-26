@@ -1,7 +1,8 @@
 "use client";
 
 import { Activity, GraduationCap, MessageSquareText, ShieldCheck, TrendingUp, Users } from "lucide-react";
-import { CORNERS, TEAMS, type Corner } from "@/data/types";
+import Link from "next/link";
+import { MOMENT_LABEL, MOMENTS, TEAMS } from "@/data/types";
 import { daysFromToday, relDay } from "@/lib/dates";
 import { complianceRate } from "@/lib/selectors";
 import { useApp } from "@/lib/store";
@@ -9,8 +10,6 @@ import { pct } from "@/lib/utils";
 import { Badge } from "@/components/ui/badge";
 import { Kpi, ProgressBar } from "@/components/common";
 import { CardContent, MoreLink, Panel } from "./shared";
-
-const TARGET: Record<Corner, number> = { technical: 35, tactical: 30, physical: 20, psychological: 15 };
 
 export function DirectorDashboard() {
   const { db, visiblePlayers, team } = useApp();
@@ -22,6 +21,16 @@ export function DirectorDashboard() {
   const growth = visiblePlayers.filter((p) => p.growthPhase).length;
   const compItems = db.complianceItems.filter((c) => (c.group === "staff" ? team === "All" || c.team === team : ids.has(c.subjectId)));
   const needSupport = db.academics.filter((a) => ids.has(a.playerId) && a.status === "needsSupport").length;
+  const linked = obsMonth.filter((o) => o.principleId && db.principles.some((p) => p.id === o.principleId));
+  const perPrinciple = db.principles
+    .map((p) => ({ p, count: linked.filter((o) => o.principleId === p.id).length }))
+    .sort((a, b) => b.count - a.count);
+  const momentRows = MOMENTS.map((moment) => {
+    const count = perPrinciple.filter((x) => x.p.moment === moment).reduce((a, x) => a + x.count, 0);
+    return { moment, count, share: pct(count, linked.length) };
+  });
+  const most = perPrinciple[0];
+  const least = perPrinciple.length > 1 ? perPrinciple[perPrinciple.length - 1] : undefined;
   const teams = TEAMS.filter((t) => team === "All" || t === team);
 
   const rows = teams.map((t) => {
@@ -110,29 +119,46 @@ export function DirectorDashboard() {
       </Panel>
 
       <div className="grid gap-5 lg:grid-cols-5">
-        <Panel title="Curriculum coverage" className="lg:col-span-2">
+        <Panel title="Methodology coverage" className="lg:col-span-2" action={<MoreLink href="/methodology">Methodology</MoreLink>}>
           <CardContent className="space-y-4">
-            <p className="text-xs text-muted">Share of observations in the last 30 days by corner, against the methodology target.</p>
-            {CORNERS.map((c) => {
-              const share = pct(obsMonth.filter((o) => o.corner === c).length, obsMonth.length);
-              const diff = share - TARGET[c];
-              return (
-                <div key={c}>
-                  <div className="mb-1 flex items-center justify-between text-sm">
-                    <span className="font-medium capitalize text-ink">{c}</span>
+            <p className="text-xs text-muted">
+              Share of principle-linked observations in the last 30 days, by moment of the game. {linked.length} of {obsMonth.length} notes link to a principle.
+            </p>
+            {linked.length === 0 ? (
+              <p className="py-4 text-center text-sm text-muted">No observations link to a principle yet. Record a voice note to start.</p>
+            ) : (
+              momentRows.map((m) => (
+                <div key={m.moment}>
+                  <div className="mb-1 flex items-center justify-between gap-2 text-sm">
+                    <span className="font-medium text-ink">{MOMENT_LABEL[m.moment]}</span>
                     <span className="text-muted">
-                      {share}% · target {TARGET[c]}% ({diff >= 0 ? "+" : ""}
-                      {diff})
+                      {m.share}% · {m.count} notes
                     </span>
                   </div>
-                  <div className="relative">
-                    <ProgressBar value={share} tone={Math.abs(diff) <= 5 ? "teal" : "accent"} label={`${c} coverage ${share} percent, target ${TARGET[c]} percent`} />
-                    <span aria-hidden="true" className="absolute -top-0.5 h-3 w-0.5 bg-ink" style={{ left: `${TARGET[c]}%` }} />
-                  </div>
+                  <ProgressBar value={m.share} tone={m.share < 10 ? "accent" : "teal"} label={`${MOMENT_LABEL[m.moment]} coverage ${m.share} percent`} />
                 </div>
-              );
-            })}
-            <p className="text-xs text-muted">The white marker shows the target for each corner.</p>
+              ))
+            )}
+            {most ? (
+              <div className="grid gap-2 border-t border-line pt-3 text-sm sm:grid-cols-2">
+                <div>
+                  <p className="text-[11px] font-semibold uppercase tracking-wider text-muted">Most coached</p>
+                  <Link href={`/methodology?principle=${most.p.id}`} className="font-medium text-ink hover:underline">
+                    {most.p.name}
+                  </Link>
+                  <p className="text-xs text-muted">{most.count} notes</p>
+                </div>
+                {least ? (
+                  <div>
+                    <p className="text-[11px] font-semibold uppercase tracking-wider text-muted">Least coached</p>
+                    <Link href={`/methodology?principle=${least.p.id}`} className="font-medium text-ink hover:underline">
+                      {least.p.name}
+                    </Link>
+                    <p className="text-xs text-muted">{least.count === 0 ? "No notes in 30 days" : `${least.count} notes`}</p>
+                  </div>
+                ) : null}
+              </div>
+            ) : null}
           </CardContent>
         </Panel>
 

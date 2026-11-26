@@ -5,7 +5,7 @@ import { Check, Undo2 } from "lucide-react";
 import { REMINDER_LABEL, type ReminderType } from "@/data/types";
 import { fmtDate, relDay } from "@/lib/dates";
 import { ROLE_BY_KEY } from "@/lib/permissions";
-import { remindersFor } from "@/lib/selectors";
+import { presentThisWeek, remindersFor } from "@/lib/selectors";
 import { useApp } from "@/lib/store";
 import { pct } from "@/lib/utils";
 import { Badge } from "@/components/ui/badge";
@@ -20,7 +20,9 @@ export default function RemindersPage() {
   const { db, role, reminderSettings, setReminderSetting, teamLock, visiblePlayers, update, toast } = useApp();
   const items = remindersFor(db, role, reminderSettings, teamLock);
   const open = items.filter((r) => !r.done);
-  const logged = visiblePlayers.filter((p) => p.lastLoggedDaysAgo <= 7).length;
+  // Only players who were present at a session this week count as needing a note.
+  const present = visiblePlayers.filter((p) => presentThisWeek(db, p));
+  const logged = present.filter((p) => p.lastLoggedDaysAgo <= 7).length;
   const showCoverage = ["director", "headCoach", "assistantCoach", "gkCoach", "idp"].includes(role) && visiblePlayers.length > 0;
   const setDone = (id: string, done: boolean) => {
     update((d) => ({ ...d, reminders: d.reminders.map((r) => (r.id === id ? { ...r, done } : r)) }));
@@ -37,13 +39,15 @@ export default function RemindersPage() {
               <CardContent>
                 <div className="mb-2 flex flex-wrap items-center justify-between gap-2">
                   <span className="font-display text-[15px] font-semibold">
-                    Logged {logged} of {visiblePlayers.length} players this week
+                    {present.length === 0 ? "No players were present at a session this week" : `Logged ${logged} of ${present.length} players this week`}
                   </span>
-                  <span className="text-sm text-muted">{pct(logged, visiblePlayers.length)}% coverage</span>
+                  <span className="text-sm text-muted">{present.length ? `${pct(logged, present.length)}% coverage` : "Nothing to log"}</span>
                 </div>
-                <ProgressBar value={pct(logged, visiblePlayers.length)} label="Logging coverage this week" />
+                <ProgressBar value={present.length ? pct(logged, present.length) : 100} label="Logging coverage this week" />
                 <p className="mt-2 text-xs text-muted">
-                  A player counts as logged with at least one observation in the last 7 days.{" "}
+                  {present.length > 0 && logged === present.length
+                    ? "All players logged this week. Nice work. "
+                    : "Only players who were present at a session count. A player is logged with one observation in the last 7 days. "}
                   <Link href="/log" className="font-medium text-accent hover:underline">
                     Record a voice note
                   </Link>
@@ -54,7 +58,12 @@ export default function RemindersPage() {
 
           {items.length === 0 ? (
             <Card>
-              <Empty>You are all caught up. Reminder types that are switched off stay hidden.</Empty>
+              <Empty>
+                No open reminders for this role. Reminder types that are switched off stay hidden.{" "}
+                <Link href="/" className="font-medium text-accent hover:underline">
+                  Back to the dashboard
+                </Link>
+              </Empty>
             </Card>
           ) : null}
 

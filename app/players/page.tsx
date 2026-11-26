@@ -77,7 +77,21 @@ export default function PlayersPage() {
       </div>
       <Card>
         {rows.length === 0 ? (
-          <Empty>No players match these filters.</Empty>
+          <Empty>
+            No players match these filters.{" "}
+            <button
+              type="button"
+              className="font-medium text-accent hover:underline"
+              onClick={() => {
+                setQ("");
+                setPosition("all");
+                setStatus("all");
+                setQuarter("all");
+              }}
+            >
+              Clear filters
+            </button>
+          </Empty>
         ) : (
           <div className="overflow-x-auto">
             <table className="tbl">

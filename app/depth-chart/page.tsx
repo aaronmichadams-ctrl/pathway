@@ -1,5 +1,6 @@
 "use client";
 
+import Link from "next/link";
 import { useState } from "react";
 import { DndContext, KeyboardSensor, PointerSensor, closestCenter, useSensor, useSensors, type DragEndEvent } from "@dnd-kit/core";
 import { SortableContext, arrayMove, rectSortingStrategy, sortableKeyboardCoordinates, useSortable } from "@dnd-kit/sortable";
@@ -56,6 +57,7 @@ function DepthChip({
   return (
     <li
       ref={setNodeRef}
+      data-tour={player.hero ? "hero-depth" : undefined}
       style={{ transform: CSS.Translate.toString(transform), transition }}
       className={cn(
         "flex min-w-52 flex-1 items-center gap-2 rounded-lg border border-line bg-raised px-2 py-1.5 sm:max-w-72",
@@ -282,7 +284,7 @@ export default function DepthChartPage() {
                         <span className="flex flex-wrap justify-center gap-0.5 text-[10px] font-semibold leading-4 text-white/90">
                           <span className="rounded bg-black/40 px-1">{slot.label}</span>
                           {isNew ? <span className="rounded bg-accent px-1 text-bg">In</span> : null}
-                          {player?.status === "capped" ? <span className="rounded bg-accent px-1 text-bg">Cap {player.minutesCap ?? 45}</span> : null}
+                          {player?.status === "capped" ? <span className="rounded bg-accent px-1 text-bg">Capped {player.minutesCap ?? 45} min</span> : null}
                           {player?.status === "modified" ? <span className="rounded bg-warning px-1 text-bg">Modified</span> : null}
                           {player?.playingUpTo === team ? <span className="rounded bg-info px-1 text-bg">Up</span> : null}
                         </span>
@@ -324,7 +326,12 @@ export default function DepthChartPage() {
               <CardDescription>{bench.length} of 7 substitutes</CardDescription>
             </CardHeader>
             {bench.length === 0 ? (
-              <Empty>No fit substitutes available.</Empty>
+              <Empty>
+                No fit substitutes available.{" "}
+                <Link href="/health" className="font-medium text-accent hover:underline">
+                  Check availability in Health and load
+                </Link>
+              </Empty>
             ) : (
               <ul className="divide-y divide-line">
                 {bench.map((p) => (
