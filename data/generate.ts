@@ -953,10 +953,16 @@ function buildDepth(players: Player[]): Record<TeamKey, DepthChart> {
 }
 
 function buildTrips(today: Date, players: Player[]): Trip[] {
+  // Away trips are on match days, so they always fall on a weekend: the first on the coming Saturday
+  // (Sunday when today is already Saturday), then the two Saturdays after it. This keeps
+  // "this weekend" true on whatever day the demo is opened.
+  const toSaturday = (6 - today.getDay() + 7) % 7;
+  const first = toSaturday === 0 ? 1 : toSaturday;
+  const saturday = toSaturday === 0 ? 0 : toSaturday;
   const plan: { team: TeamKey; inDays: number; idx: number }[] = [
-    { team: "U16", inDays: 5, idx: 0 },
-    { team: "U15", inDays: 9, idx: 1 },
-    { team: "U14", inDays: 13, idx: 2 },
+    { team: "U16", inDays: first, idx: 0 },
+    { team: "U15", inDays: saturday + 7, idx: 1 },
+    { team: "U14", inDays: saturday + 14, idx: 2 },
   ];
   return plan
     .filter((t) => players.some((p) => p.team === t.team))

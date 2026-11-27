@@ -42,7 +42,13 @@ function staffCards(player: Player, staff: Staff[], items: TrainingItem[], needs
   if (player.status !== "available" || hasRole("medical"))
     cards.push({ role: "medical", label: "Medical", staff: trainers[player.number % Math.max(1, trainers.length)] });
   if (needsSupport || hasRole("education")) cards.push({ role: "education", label: "Welfare and Education", staff: staff.find((s) => s.id === "s-lathan") });
-  return cards;
+  // When someone in the department has raised an item, the card is headed by that person,
+  // so the name on the card always matches the note inside it.
+  return cards.map((c) => {
+    const authorId = items.find((i) => i.role === c.role)?.raisedById;
+    const author = authorId ? staff.find((x) => x.id === authorId) : undefined;
+    return author ? { ...c, staff: author } : c;
+  });
 }
 
 export default function StaffBoardPage() {
