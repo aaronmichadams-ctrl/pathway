@@ -191,6 +191,36 @@ const NAV_BY_ROLE: Record<RoleKey, string[]> = {
   player: ["dashboard", "players", "film", "wellness", "reminders"],
 };
 
+/** Sidebar sections, in order. Dashboard is pinned above them. Empty sections are dropped per role. */
+const NAV_GROUPS: { id: string; label: string; keys: string[] }[] = [
+  { id: "overview", label: "Overview", keys: ["calendar", "reminders", "reports"] },
+  { id: "players", label: "Players", keys: ["players", "progression", "depth", "pipeline"] },
+  { id: "coaching", label: "Coaching", keys: ["methodology", "log", "staffBoard", "film", "matches"] },
+  { id: "care", label: "Health and school", keys: ["health", "wellness", "academics"] },
+  { id: "admin", label: "Admin", keys: ["travel", "compliance", "pilot", "settings"] },
+];
+
+export interface NavGroup {
+  id: string;
+  label: string;
+  items: NavItem[];
+}
+
+/**
+ * The sidebar for a role: Dashboard pinned first, then the role's pages by section.
+ * Roles with only a handful of pages (for example Parent, Player, Medical, Admin) get one flat list.
+ */
+export function navGroupsFor(role: RoleKey, db?: Dataset): { pinned: NavItem[]; groups: NavGroup[] } {
+  const keys = NAV_BY_ROLE[role];
+  const all = navFor(role, db);
+  const item = (k: string) => all[keys.indexOf(k)];
+  const rest = keys.filter((k) => k !== "dashboard");
+  if (rest.length <= 8) return { pinned: all, groups: [] };
+  const groups = NAV_GROUPS.map((g) => ({ id: g.id, label: g.label, items: g.keys.filter((k) => rest.includes(k)).map(item) })).filter((g) => g.items.length);
+  const grouped = new Set(NAV_GROUPS.flatMap((g) => g.keys));
+  return { pinned: keys.filter((k) => k === "dashboard" || !grouped.has(k)).map(item), groups };
+}
+
 /** The 5 items shown in the mobile bottom tab bar, in order. Everything else sits under "More". */
 export function tabBarFor(role: RoleKey, db?: Dataset): NavItem[] {
   const all = navFor(role, db);

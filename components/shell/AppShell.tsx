@@ -3,10 +3,10 @@
 import Link from "next/link";
 import { usePathname } from "next/navigation";
 import { Suspense, useEffect, useRef, useState } from "react";
-import { Bell, CheckCheck, CheckCircle2, Info, LayoutDashboard, TriangleAlert, X } from "lucide-react";
+import { Bell, CheckCheck, CheckCircle2, ChevronDown, Info, LayoutDashboard, TriangleAlert, X } from "lucide-react";
 import { TEAMS, type RoleKey } from "@/data/types";
 import { fmtDate, relDay } from "@/lib/dates";
-import { canOpen, isKnownRoute, navFor, ROLES } from "@/lib/permissions";
+import { canOpen, isKnownRoute, navGroupsFor, ROLES, type NavItem } from "@/lib/permissions";
 import { notificationsFor } from "@/lib/selectors";
 import { useApp, type TeamFilter } from "@/lib/store";
 import { cn } from "@/lib/utils";
@@ -19,31 +19,88 @@ import { TourOverlay } from "./TourOverlay";
 
 export const DEMO_BANNER = "Demo build. Every player and every number is invented sample data. Not affiliated with or endorsed by Atlanta United FC.";
 
+const NAV_STATE_KEY = "promesa.nav.collapsed";
+
+function readCollapsed(): Record<string, boolean> {
+  try {
+    const raw = window.localStorage.getItem(NAV_STATE_KEY);
+    const value = raw ? JSON.parse(raw) : {};
+    return value && typeof value === "object" ? value : {};
+  } catch {
+    return {};
+  }
+}
+
+function NavLink({ item, pathname }: { item: NavItem; pathname: string }) {
+  const Icon = NAV_ICONS[item.icon] ?? LayoutDashboard;
+  const active = isActiveNav(item.href, pathname);
+  return (
+    <li>
+      <Link
+        href={item.href}
+        aria-current={active ? "page" : undefined}
+        className={cn(
+          "flex items-center gap-2.5 rounded-lg px-3 py-[5px] text-sm font-medium",
+          active ? "bg-raised text-ink shadow-[inset_2px_0_0_0_#ff7a3d]" : "text-muted hover:bg-raised hover:text-ink",
+        )}
+      >
+        <Icon className="size-4" aria-hidden="true" />
+        {item.label}
+      </Link>
+    </li>
+  );
+}
+
+/** Sidebar: Dashboard pinned on top, then collapsible sections. Collapsed sections are remembered in this browser. */
 function NavLinks() {
   const { role, db } = useApp();
   const pathname = usePathname();
+  const [collapsed, setCollapsed] = useState<Record<string, boolean>>(readCollapsed);
+  const { pinned, groups } = navGroupsFor(role, db);
+  const toggle = (id: string) =>
+    setCollapsed((c) => {
+      const next = { ...c, [id]: !c[id] };
+      try {
+        window.localStorage.setItem(NAV_STATE_KEY, JSON.stringify(next));
+      } catch {
+        // Storage can be unavailable (private mode). The choice still applies until the page is reloaded.
+      }
+      return next;
+    });
   return (
-    <ul className="space-y-0.5">
-      {navFor(role, db).map((item) => {
-        const Icon = NAV_ICONS[item.icon] ?? LayoutDashboard;
-        const active = isActiveNav(item.href, pathname);
+    <div className="space-y-1">
+      <ul className="space-y-0.5">
+        {pinned.map((item) => (
+          <NavLink key={item.href} item={item} pathname={pathname} />
+        ))}
+      </ul>
+      {groups.map((g) => {
+        const open = !collapsed[g.id];
+        const holdsCurrent = g.items.some((i) => isActiveNav(i.href, pathname));
         return (
-          <li key={item.href}>
-            <Link
-              href={item.href}
-              aria-current={active ? "page" : undefined}
-              className={cn(
-                "flex items-center gap-2.5 rounded-lg px-3 py-2 text-sm font-medium",
-                active ? "bg-raised text-ink shadow-[inset_2px_0_0_0_#ff7a3d]" : "text-muted hover:bg-raised hover:text-ink",
-              )}
+          <div key={g.id}>
+            <button
+              type="button"
+              aria-expanded={open}
+              aria-controls={`nav-${g.id}`}
+              onClick={() => toggle(g.id)}
+              className="flex w-full items-center justify-between gap-2 rounded-md px-3 pb-1 pt-2 text-[11px] font-semibold uppercase tracking-wider text-faint hover:text-ink"
             >
-              <Icon className={cn("size-4", active && "text-accent-text")} aria-hidden="true" />
-              {item.label}
-            </Link>
-          </li>
+              <span className="flex items-center gap-1.5">
+                {g.label}
+                {!open && holdsCurrent ? <span className="size-1.5 rounded-full bg-ink" aria-label="Contains the current page" role="img" /> : null}
+              </span>
+              <ChevronDown className={cn("size-3.5 transition-transform", !open && "-rotate-90")} aria-hidden="true" />
+            </button>
+            <ul id={`nav-${g.id}`} hidden={!open} className="space-y-0.5">
+              {g.items.map((item) => (
+                <NavLink key={item.href} item={item} pathname={pathname} />
+              ))}
+            </ul>
+          </div>
         );
       })}
-    </ul>
+    </div>
   );
 }
 
@@ -162,7 +219,7 @@ function RoleSwitcher() {
       </div>
       <Avatar name={persona.name} size={32} className="hidden sm:inline-flex" />
       <div>
-        <label htmlFor="role-switcher" className="block text-[10px] font-semibold uppercase tracking-wider text-accent-text">
+        <label htmlFor="role-switcher" className="block text-[10px] font-semibold uppercase tracking-wider text-muted">
           View as
         </label>
         <select
@@ -170,7 +227,7 @@ function RoleSwitcher() {
           data-tour="role-switcher"
           value={role}
           onChange={(e) => setRole(e.target.value as RoleKey)}
-          className="h-7 max-w-[11.5rem] rounded-md border border-accent/50 bg-bg px-1.5 text-[13px] font-medium text-ink sm:max-w-none"
+          className="h-7 max-w-[11.5rem] rounded-md border border-line-strong bg-bg px-1.5 text-[13px] font-medium text-ink sm:max-w-none"
         >
           {ROLES.map((r) => (
             <option key={r.key} value={r.key}>

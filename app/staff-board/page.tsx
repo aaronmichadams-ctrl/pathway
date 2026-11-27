@@ -1,5 +1,6 @@
 "use client";
 
+import { StaffLoggingCoverage } from "@/components/dashboard/StaffLoggingCoverage";
 import Link from "next/link";
 import { useSearchParams } from "next/navigation";
 import { useState } from "react";
@@ -366,6 +367,7 @@ export default function StaffBoardPage() {
           </form>
         </DialogContent>
       </Dialog>
+      <StaffLoggingCoverage />
     </>
   );
 }
