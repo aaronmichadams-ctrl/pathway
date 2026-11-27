@@ -33,6 +33,29 @@ export interface TeamNote {
   text: string;
 }
 
+export type FixtureType = "League" | "Tournament" | "Friendly";
+export const FIXTURE_TYPES: FixtureType[] = ["League", "Tournament", "Friendly"];
+
+export interface Fixture {
+  id: string;
+  /** ISO date, for example 2026-12-05 */
+  date: string;
+  /** 24 hour time from the time input, for example 14:30. Empty when not set yet. */
+  time: string;
+  opponent: string;
+  field: string;
+  type: FixtureType;
+  home: boolean;
+}
+
+/** "14:30" -> "2:30 PM" */
+export function fmtTime(time: string): string {
+  const m = time.match(/^(\d{1,2}):(\d{2})$/);
+  if (!m) return "Time to be confirmed";
+  const h = Number(m[1]);
+  return `${h % 12 === 0 ? 12 : h % 12}:${m[2]} ${h < 12 ? "AM" : "PM"}`;
+}
+
 export interface TeamState {
   players: TeamPlayer[];
   formation: Formation;
@@ -43,9 +66,11 @@ export interface TeamState {
   /** Dates on which a session was held */
   sessions: string[];
   notes: TeamNote[];
+  /** Upcoming and past matches entered by the coach */
+  fixtures: Fixture[];
 }
 
-export const EMPTY_STATE: TeamState = { players: [], formation: "4-3-3", depth: {}, attendance: {}, sessions: [], notes: [] };
+export const EMPTY_STATE: TeamState = { players: [], formation: "4-3-3", depth: {}, attendance: {}, sessions: [], notes: [], fixtures: [] };
 
 /** Map what a coach writes to the positions the pitch view understands. */
 export function toSlot(pos: string): Position | null {
@@ -107,7 +132,7 @@ export function loadState(): TeamState {
     const raw = window.localStorage.getItem(STORAGE_KEY);
     if (!raw) return EMPTY_STATE;
     const parsed = JSON.parse(raw) as Partial<TeamState>;
-    return { ...EMPTY_STATE, ...parsed, players: Array.isArray(parsed.players) ? parsed.players : [] };
+    return { ...EMPTY_STATE, ...parsed, players: Array.isArray(parsed.players) ? parsed.players : [], fixtures: Array.isArray(parsed.fixtures) ? parsed.fixtures : [] };
   } catch {
     return EMPTY_STATE;
   }

@@ -78,7 +78,7 @@ npx vercel deploy --prod
 | `/pilot` | Pilot plan and "Schedule a kickoff" |
 | `/settings` | Reminder toggles, compliance rules, permissions matrix, staff directory, Reset demo |
 | `/settings/import` | Roster import from CSV |
-| `/concordefire` | Private team workspace for Concorde Fire U17 West Elite: league table, depth chart, roster, attendance, notes |
+| `/concordefire` | Private team workspace for Concorde Fire U17 West Elite: league table, upcoming matches, depth chart, roster, attendance, notes |
 
 The top search bar opens a command palette (Cmd+K or Ctrl+K). Its first section, "Ask Pathway", answers six suggested questions from the seeded data. No external AI service is called.
 
@@ -163,7 +163,7 @@ The roster is parsed in the browser and kept in `localStorage` for that browser 
 A stripped-down page for one real team, without the pro academy features (no medical, GPS or film).
 
 - **League table and results** are a snapshot of the public GotSport standings in `data/concorde-league.ts`. Update the rows and `snapshotDate` to refresh it. The page links to the live table.
-- **Roster, depth chart, attendance and notes** start empty. The coach pastes the roster into the page (one player per line, for example `Last  First-14(LB/LW)`), and everything is saved in that browser's `localStorage` only. Use "Backup" to download a copy and "Clear team data" to remove it.
+- **Roster, upcoming matches, depth chart, attendance and notes** start empty. Matches are added by hand (date, time, opponent, field, type: League, Tournament or Friendly). The coach pastes the roster into the page (one player per line, for example `Last  First-14(LB/LW)`), and everything is saved in that browser's `localStorage` only. Use "Backup" to download a copy and "Clear team data" to remove it.
 - Player names are never stored in this repository or on a server. Do not add a real roster to the code.
 
 ## Data privacy notes

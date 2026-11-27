@@ -2,14 +2,14 @@
 
 import Link from "next/link";
 import { useEffect, useMemo, useState } from "react";
-import { ArrowDown, ArrowUp, ClipboardPaste, Download, ExternalLink, Lock, Plus, Trash2, UserX } from "lucide-react";
+import { ArrowDown, ArrowUp, CalendarDays, ClipboardPaste, Clock, Download, ExternalLink, Lock, MapPin, Pencil, Plus, Trash2, UserX } from "lucide-react";
 import { LEAGUE, OUR_RESULTS, STANDINGS } from "@/data/concorde-league";
 import { FORMATIONS, POSITIONS, type Formation, type Position } from "@/data/types";
 import {
-  AVAILABILITY_LABEL, clearState, depthFor, EMPTY_STATE, loadState, parseRoster, saveState, slotsOf, TEAM_NAME,
-  type Mark, type TeamNote, type TeamPlayer, type TeamState,
+  AVAILABILITY_LABEL, clearState, depthFor, EMPTY_STATE, FIXTURE_TYPES, fmtTime, loadState, parseRoster, saveState, slotsOf, TEAM_NAME,
+  type Fixture, type FixtureType, type Mark, type TeamNote, type TeamPlayer, type TeamState,
 } from "@/lib/concorde";
-import { fmtDate, isoIn } from "@/lib/dates";
+import { daysFromToday, fmtDate, isoIn, relDay } from "@/lib/dates";
 import { FORMATION_SLOTS, ORDINAL } from "@/lib/depth";
 import { useApp } from "@/lib/store";
 import { cn, downloadFile } from "@/lib/utils";
@@ -644,6 +644,200 @@ function NotesTab({ state, set }: { state: TeamState; set: (fn: (s: TeamState) =
   );
 }
 
+/* ---------------- Matches ---------------- */
+
+const BLANK_FIXTURE = { date: "", time: "", opponent: "", field: "", type: "League" as FixtureType, home: true };
+const OPPONENTS = STANDINGS.map((r) => r.team).filter((t) => t !== LEAGUE.ourTeam);
+const byDateTime = (a: Fixture, b: Fixture) => (a.date + a.time < b.date + b.time ? -1 : 1);
+
+function FixtureRow({ f, onEdit, onDelete }: { f: Fixture; onEdit: () => void; onDelete: () => void }) {
+  const past = daysFromToday(f.date) < 0;
+  return (
+    <li className={cn("flex flex-wrap items-center gap-x-4 gap-y-2 px-4 py-3", past && "opacity-70")}>
+      <div className="w-24 shrink-0">
+        <p className="font-display text-base font-semibold text-ink">{fmtDate(f.date, { weekday: "short", month: "short", day: "numeric" })}</p>
+        <p className="text-xs text-muted">{relDay(f.date)}</p>
+      </div>
+      <div className="min-w-44 flex-1">
+        <p className="text-sm font-medium text-ink">
+          {f.home ? "vs" : "at"} {f.opponent}
+        </p>
+        <p className="mt-0.5 flex flex-wrap items-center gap-x-3 gap-y-0.5 text-xs text-muted">
+          <span className="inline-flex items-center gap-1">
+            <Clock className="size-3.5" aria-hidden="true" /> {fmtTime(f.time)}
+          </span>
+          <span className="inline-flex items-center gap-1">
+            <MapPin className="size-3.5" aria-hidden="true" /> {f.field || "Field to be confirmed"}
+          </span>
+        </p>
+      </div>
+      <div className="flex items-center gap-1.5">
+        <Badge tone={f.type === "League" ? "teal" : f.type === "Tournament" ? "accent" : "neutral"}>{f.type}</Badge>
+        <Badge>{f.home ? "Home" : "Away"}</Badge>
+        <button type="button" aria-label={`Edit match against ${f.opponent}`} onClick={onEdit} className="rounded-md p-1.5 text-muted hover:bg-raised hover:text-ink">
+          <Pencil className="size-4" />
+        </button>
+        <button type="button" aria-label={`Delete match against ${f.opponent}`} onClick={onDelete} className="rounded-md p-1.5 text-muted hover:bg-raised hover:text-danger">
+          <Trash2 className="size-4" />
+        </button>
+      </div>
+    </li>
+  );
+}
+
+function MatchesTab({ state, set }: { state: TeamState; set: (fn: (s: TeamState) => TeamState) => void }) {
+  const [draft, setDraft] = useState(BLANK_FIXTURE);
+  const [editing, setEditing] = useState<string | null>(null);
+  const [typeFilter, setTypeFilter] = useState<"All" | FixtureType>("All");
+  const shown = state.fixtures.filter((f) => typeFilter === "All" || f.type === typeFilter);
+  const upcoming = shown.filter((f) => daysFromToday(f.date) >= 0).sort(byDateTime);
+  const past = shown.filter((f) => daysFromToday(f.date) < 0).sort((a, b) => byDateTime(b, a));
+  const valid = draft.date && draft.opponent.trim();
+  const startEdit = (f: Fixture) => {
+    setEditing(f.id);
+    setDraft({ date: f.date, time: f.time, opponent: f.opponent, field: f.field, type: f.type, home: f.home });
+  };
+  const remove = (id: string) => {
+    set((s) => ({ ...s, fixtures: s.fixtures.filter((x) => x.id !== id) }));
+    if (editing === id) {
+      setEditing(null);
+      setDraft(BLANK_FIXTURE);
+    }
+  };
+
+  return (
+    <div className="grid gap-4 lg:grid-cols-[minmax(0,360px)_minmax(0,1fr)]">
+      <Card>
+        <CardHeader>
+          <CardTitle>{editing ? "Edit match" : "Add a match"}</CardTitle>
+        </CardHeader>
+        <CardContent>
+          <form
+            className="space-y-3"
+            onSubmit={(e) => {
+              e.preventDefault();
+              if (!valid) return;
+              const clean = { ...draft, opponent: draft.opponent.trim(), field: draft.field.trim() };
+              set((s) => ({
+                ...s,
+                fixtures: editing ? s.fixtures.map((f) => (f.id === editing ? { ...f, ...clean } : f)) : [...s.fixtures, { id: `fx-${Date.now().toString(36)}`, ...clean }],
+              }));
+              // Keep the date, field and type so a tournament day with several games is quick to enter.
+              setDraft(editing ? BLANK_FIXTURE : { ...BLANK_FIXTURE, date: draft.date, field: clean.field, type: draft.type, home: draft.home });
+              setEditing(null);
+            }}
+          >
+            <div className="grid grid-cols-2 gap-2">
+              <Field label="Date" htmlFor="fx-date">
+                <Input id="fx-date" type="date" required value={draft.date} onChange={(e) => setDraft({ ...draft, date: e.target.value })} />
+              </Field>
+              <Field label="Time" htmlFor="fx-time">
+                <Input id="fx-time" type="time" value={draft.time} onChange={(e) => setDraft({ ...draft, time: e.target.value })} />
+              </Field>
+            </div>
+            <Field label="Opponent" htmlFor="fx-opp">
+              <Input id="fx-opp" required list="fx-opponents" value={draft.opponent} onChange={(e) => setDraft({ ...draft, opponent: e.target.value })} placeholder="Pick a league team or type a name" />
+              <datalist id="fx-opponents">
+                {OPPONENTS.map((o) => (
+                  <option key={o} value={o} />
+                ))}
+              </datalist>
+            </Field>
+            <Field label="Field" htmlFor="fx-field">
+              <Input id="fx-field" value={draft.field} onChange={(e) => setDraft({ ...draft, field: e.target.value })} placeholder="Complex and field number" />
+            </Field>
+            <div className="grid grid-cols-2 gap-2">
+              <Field label="Type" htmlFor="fx-type">
+                <Select id="fx-type" value={draft.type} onChange={(e) => setDraft({ ...draft, type: e.target.value as FixtureType })}>
+                  {FIXTURE_TYPES.map((t) => (
+                    <option key={t} value={t}>
+                      {t}
+                    </option>
+                  ))}
+                </Select>
+              </Field>
+              <Field label="Home or away" htmlFor="fx-home">
+                <Select id="fx-home" value={draft.home ? "home" : "away"} onChange={(e) => setDraft({ ...draft, home: e.target.value === "home" })}>
+                  <option value="home">Home</option>
+                  <option value="away">Away</option>
+                </Select>
+              </Field>
+            </div>
+            <div className="flex gap-2">
+              <Button type="submit" disabled={!valid}>
+                <Plus /> {editing ? "Save changes" : "Add match"}
+              </Button>
+              {editing ? (
+                <Button
+                  variant="outline"
+                  onClick={() => {
+                    setEditing(null);
+                    setDraft(BLANK_FIXTURE);
+                  }}
+                >
+                  Cancel
+                </Button>
+              ) : null}
+            </div>
+            <p className="text-xs text-muted">Saved in this browser only, like the roster.</p>
+          </form>
+        </CardContent>
+      </Card>
+
+      <div className="space-y-4">
+        <Card>
+          <CardHeader>
+            <div>
+              <CardTitle>Upcoming matches</CardTitle>
+              <CardDescription>{upcoming.length} scheduled</CardDescription>
+            </div>
+            <div>
+              <label htmlFor="fx-filter" className="sr-only">
+                Filter by type
+              </label>
+              <Select id="fx-filter" value={typeFilter} onChange={(e) => setTypeFilter(e.target.value as "All" | FixtureType)} className="h-8 w-36">
+                <option value="All">All types</option>
+                {FIXTURE_TYPES.map((t) => (
+                  <option key={t} value={t}>
+                    {t}
+                  </option>
+                ))}
+              </Select>
+            </div>
+          </CardHeader>
+          {upcoming.length === 0 ? (
+            <Empty>No upcoming matches yet. Add the next one with the form, or check the schedule on GotSport.</Empty>
+          ) : (
+            <ul className="divide-y divide-line">
+              {upcoming.map((f) => (
+                <FixtureRow key={f.id} f={f} onEdit={() => startEdit(f)} onDelete={() => remove(f.id)} />
+              ))}
+            </ul>
+          )}
+          <p className="border-t border-line px-4 py-2.5 text-xs">
+            <a href={LEAGUE.sourceUrl} target="_blank" rel="noreferrer" className="inline-flex items-center gap-1 text-accent hover:underline">
+              League schedule on GotSport <ExternalLink className="size-3.5" aria-hidden="true" />
+            </a>
+          </p>
+        </Card>
+        {past.length ? (
+          <Card>
+            <CardHeader>
+              <CardTitle>Past matches</CardTitle>
+              <CardDescription>{past.length} played or passed</CardDescription>
+            </CardHeader>
+            <ul className="divide-y divide-line">
+              {past.map((f) => (
+                <FixtureRow key={f.id} f={f} onEdit={() => startEdit(f)} onDelete={() => remove(f.id)} />
+              ))}
+            </ul>
+          </Card>
+        ) : null}
+      </div>
+    </div>
+  );
+}
+
 /* ---------------- Page ---------------- */
 
 export default function ConcordeFirePage() {
@@ -664,6 +858,7 @@ export default function ConcordeFirePage() {
 
   const us = STANDINGS.find((r) => r.team === LEAGUE.ourTeam);
   const hasRoster = !!state && state.players.length > 0;
+  const nextMatch = state?.fixtures.filter((f) => daysFromToday(f.date) >= 0).sort(byDateTime)[0];
 
   return (
     <div>
@@ -696,7 +891,7 @@ export default function ConcordeFirePage() {
                 variant="danger"
                 size="sm"
                 onClick={() => {
-                  if (window.confirm("Remove the roster, depth chart, attendance and notes from this browser?")) {
+                  if (window.confirm("Remove the roster, matches, depth chart, attendance and notes from this browser?")) {
                     clearState();
                     setState(EMPTY_STATE);
                     toast("Team data removed from this browser.", "info");
@@ -713,6 +908,21 @@ export default function ConcordeFirePage() {
         </div>
       </div>
 
+      {nextMatch ? (
+        <div className="mb-4 flex flex-wrap items-center gap-x-4 gap-y-1 rounded-xl border border-accent/40 bg-accent/10 px-4 py-3 text-sm">
+          <span className="inline-flex items-center gap-1.5 font-display font-semibold text-ink">
+            <CalendarDays className="size-4 text-accent" aria-hidden="true" /> Next match
+          </span>
+          <span className="text-ink">
+            {nextMatch.home ? "vs" : "at"} {nextMatch.opponent}
+          </span>
+          <span className="text-muted">
+            {fmtDate(nextMatch.date, { weekday: "short", month: "short", day: "numeric" })} ({relDay(nextMatch.date).toLowerCase()}) · {fmtTime(nextMatch.time)} ·{" "}
+            {nextMatch.field || "Field to be confirmed"} · {nextMatch.type}
+          </span>
+        </div>
+      ) : null}
+
       {!state ? (
         <p className="text-sm text-muted" role="status">
           Loading your team
@@ -721,6 +931,7 @@ export default function ConcordeFirePage() {
         <Tabs defaultValue="table">
           <TabsList>
             <TabsTrigger value="table">League table</TabsTrigger>
+            <TabsTrigger value="matches">Matches</TabsTrigger>
             <TabsTrigger value="depth">Depth chart</TabsTrigger>
             <TabsTrigger value="roster">Roster</TabsTrigger>
             <TabsTrigger value="attendance">Attendance</TabsTrigger>
@@ -728,6 +939,9 @@ export default function ConcordeFirePage() {
           </TabsList>
           <TabsContent value="table">
             <LeagueTable />
+          </TabsContent>
+          <TabsContent value="matches">
+            <MatchesTab state={state} set={set} />
           </TabsContent>
           {(["depth", "roster", "attendance", "notes"] as const).map((tab) => (
             <TabsContent key={tab} value={tab}>
