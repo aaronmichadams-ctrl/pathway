@@ -19,9 +19,10 @@ import { TourOverlay } from "./TourOverlay";
 
 export const DEMO_BANNER = "Demo build. Every player and every number is invented sample data. Not affiliated with or endorsed by Atlanta United FC.";
 
-const NAV_STATE_KEY = "promesa.nav.collapsed";
+// Sections the viewer has opened. Every section starts collapsed on a first visit.
+const NAV_STATE_KEY = "promesa.nav.open";
 
-function readCollapsed(): Record<string, boolean> {
+function readOpen(): Record<string, boolean> {
   try {
     const raw = window.localStorage.getItem(NAV_STATE_KEY);
     const value = raw ? JSON.parse(raw) : {};
@@ -51,14 +52,14 @@ function NavLink({ item, pathname }: { item: NavItem; pathname: string }) {
   );
 }
 
-/** Sidebar: Dashboard pinned on top, then collapsible sections. Collapsed sections are remembered in this browser. */
+/** Sidebar: Dashboard pinned on top, then collapsible sections. They start collapsed, and the ones a viewer opens are remembered in this browser. */
 function NavLinks() {
   const { role, db } = useApp();
   const pathname = usePathname();
-  const [collapsed, setCollapsed] = useState<Record<string, boolean>>(readCollapsed);
+  const [opened, setOpened] = useState<Record<string, boolean>>(readOpen);
   const { pinned, groups } = navGroupsFor(role, db);
   const toggle = (id: string) =>
-    setCollapsed((c) => {
+    setOpened((c) => {
       const next = { ...c, [id]: !c[id] };
       try {
         window.localStorage.setItem(NAV_STATE_KEY, JSON.stringify(next));
@@ -75,7 +76,7 @@ function NavLinks() {
         ))}
       </ul>
       {groups.map((g) => {
-        const open = !collapsed[g.id];
+        const open = !!opened[g.id];
         const holdsCurrent = g.items.some((i) => isActiveNav(i.href, pathname));
         return (
           <div key={g.id}>

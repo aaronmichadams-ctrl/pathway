@@ -8,7 +8,7 @@ It runs entirely on mock data in the browser. There is no backend, no accounts a
 
 ## Director dashboard and sidebar
 
-- The sidebar pins Dashboard and groups the other pages under collapsible sections (`NAV_GROUPS` and `navGroupsFor` in `lib/permissions.ts`). Collapsed sections are remembered in `localStorage` for that browser. Roles with eight pages or fewer get a flat list.
+- The sidebar pins Dashboard and groups the other pages under collapsible sections (`NAV_GROUPS` and `navGroupsFor` in `lib/permissions.ts`). Sections start collapsed, and the ones a viewer opens are remembered in `localStorage` for that browser. Roles with eight pages or fewer get a flat list.
 - The Academy Director dashboard shows, in order: "Needs you today" (at most three items from existing data), four KPI cards with the one furthest off target as the headline, "By team" and "Methodology coverage". Color in the team table appears only when a value is off target: plans current under 80%, or injuries or open alerts more than 25% above the academy average.
 - Staff logging coverage lives at the foot of the Staff board (`/staff-board#staff-logging`), linked from the dashboard.
 
