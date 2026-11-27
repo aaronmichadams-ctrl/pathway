@@ -239,6 +239,21 @@ export function AppShell({ children }: { children: React.ReactNode }) {
   const pathname = usePathname();
   const allowed = canOpen(role, pathname, db);
 
+  // The private team workspace has its own minimal frame: no sample academy data or personas.
+  if (pathname.startsWith("/concordefire")) {
+    return (
+      <div className="flex min-h-screen flex-col">
+        <div className="no-print border-b border-line bg-[#0a111a] px-3 py-1.5 text-center text-xs text-muted" role="note">
+          Private team workspace. Your roster and notes stay in this browser only. Not an official Concorde Fire product.
+        </div>
+        <main id="main" className="min-w-0 flex-1 px-3 py-5 md:px-6 md:py-6">
+          <div className="mx-auto max-w-[1100px]">{children}</div>
+        </main>
+        <Toaster />
+      </div>
+    );
+  }
+
   return (
     <div className="flex min-h-screen flex-col">
       <a href="#main" className="sr-only focus:not-sr-only focus:absolute focus:left-2 focus:top-2 focus:z-[80] focus:rounded-md focus:bg-accent focus:px-3 focus:py-1.5 focus:text-bg">
