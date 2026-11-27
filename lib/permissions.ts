@@ -159,7 +159,7 @@ const NAV: Record<string, NavItem> = {
   calendar: { href: "/calendar", label: "Calendar", icon: "CalendarDays" },
   matches: { href: "/matches", label: "Matches", icon: "Trophy" },
   progression: { href: "/progression", label: "Progression", icon: "TrendingUp" },
-  pilot: { href: "/pilot", label: "Pilot plan", icon: "Rocket" },
+  pilot: { href: "/pilot", label: "Possible pilot", icon: "Rocket" },
   log: { href: "/log", label: "Voice note", icon: "Mic" },
   staffBoard: { href: "/staff-board", label: "Staff board", icon: "ClipboardList" },
   film: { href: "/film", label: "Film", icon: "Film" },

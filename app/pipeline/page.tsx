@@ -77,13 +77,13 @@ export default function PipelinePage() {
 
   return (
     <div>
-      <PageHeader title="Partner club pipeline" subtitle="U13 intake and reinforcements from partner clubs. All players shown are fictional." />
+      <PageHeader title="Partner club pipeline" subtitle="U13 intake and reinforcements from partner clubs. All players shown are fictional and the clubs are placeholders." />
 
       <div className="mb-4">
         <Notice icon={<Info />}>Partner clubs share data with parent consent. Check MLS NEXT and ECNL rules before contacting players.</Notice>
       </div>
 
-      <div className="mb-5 grid gap-3 md:grid-cols-3">
+      <div className="mb-5 grid gap-3 lg:grid-cols-3">
         {db.partnerClubs.map((c) => (
           <Card key={c.id} className={cn(c.status === "placeholder" && "border-dashed")}>
             <CardContent className="flex items-center gap-3">
@@ -95,7 +95,7 @@ export default function PipelinePage() {
                     <RefreshCw className="size-3" aria-hidden="true" /> {c.players} players shared · synced {relDay(c.lastSync).toLowerCase()}
                   </p>
                 ) : (
-                  <p className="text-xs text-muted">Placeholder. Connect once a data agreement is signed.</p>
+                  <p className="text-xs text-muted">Placeholder club. Connects once a data agreement is signed.</p>
                 )}
               </div>
               {c.status === "synced" ? <Badge tone="success">Synced</Badge> : <Badge>Not connected</Badge>}

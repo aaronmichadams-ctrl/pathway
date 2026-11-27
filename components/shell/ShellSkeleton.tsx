@@ -7,7 +7,7 @@ export function ShellSkeleton() {
   return (
     <div className="flex min-h-screen flex-col bg-bg" role="status" aria-live="polite" aria-label="Loading Promesa">
       <div className="border-b border-line bg-[#0e1621] px-3 py-1.5 text-center text-xs text-muted">
-        Demo build. Sample data. Not affiliated with or endorsed by Atlanta United FC.
+        Demo build. Every player and every number is invented sample data. Not affiliated with or endorsed by Atlanta United FC.
       </div>
       <div className="flex flex-1">
         <div className="hidden w-56 shrink-0 border-r border-line bg-surface p-3 lg:block">

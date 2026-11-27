@@ -1076,9 +1076,10 @@ const TIMETABLE: TimetableSlot[] = [
 
 function buildPipeline(today: Date, players: Player[], injuries: Injury[]) {
   const partnerClubs: PartnerClub[] = [
-    { id: "club-concorde", name: "Concorde Fire", status: "synced", players: 148, lastSync: isoIn(-1, today) },
-    { id: "club-b", name: "[Partner club B]", status: "placeholder", players: 0, lastSync: "" },
-    { id: "club-c", name: "[Partner club C]", status: "placeholder", players: 0, lastSync: "" },
+    // Placeholders only. No real club is named or shown as sharing player data.
+    { id: "club-a", name: "Local Club 1", status: "placeholder", players: 0, lastSync: "" },
+    { id: "club-b", name: "Local Club 2", status: "placeholder", players: 0, lastSync: "" },
+    { id: "club-c", name: "Local Club 3", status: "placeholder", players: 0, lastSync: "" },
   ];
   const rng = makeRng("pipeline-v1");
   const used = new Set(players.map((p) => p.name));
@@ -1112,7 +1113,7 @@ function buildPipeline(today: Date, players: Player[], injuries: Injury[]) {
     const scout = SCOUTS[i % SCOUTS.length];
     const lastSeen = isoIn(-rng.int(2, 40), today);
     const notes = [
-      { author: "Club coach", role: i % 5 === 4 ? "[Partner club B]" : "Concorde Fire", text: rng.pick(clubNotes), date: isoIn(-rng.int(30, 70), today) },
+      { author: "Club coach", role: i % 5 === 4 ? "Local Club 2" : "Local Club 1", text: rng.pick(clubNotes), date: isoIn(-rng.int(30, 70), today) },
       ...(stage !== "Watching" || rng.chance(0.6)
         ? [{ author: scout.name, role: scout.title, text: scoutNotes[Math.min(scoutNotes.length - 1, stages.indexOf(stage) + rng.int(0, 1))], date: lastSeen }]
         : []),
@@ -1120,7 +1121,7 @@ function buildPipeline(today: Date, players: Player[], injuries: Injury[]) {
     return {
       id: `pro-${i + 1}`,
       name: freshName(),
-      clubId: i % 5 === 4 ? "club-b" : i % 7 === 6 ? "club-c" : "club-concorde",
+      clubId: i % 5 === 4 ? "club-b" : i % 7 === 6 ? "club-c" : "club-a",
       ageGroup: i % 3 === 0 ? "U11" : "U12",
       position: prospectPositions[i % prospectPositions.length],
       birthQuarter: rng.pick([1, 1, 2, 2, 3, 4] as const),
@@ -1146,7 +1147,7 @@ function buildPipeline(today: Date, players: Player[], injuries: Injury[]) {
       reinforcements.push({
         id: `rf-${p.id}-${k}`,
         name: freshName(),
-        clubId: "club-concorde",
+        clubId: "club-a",
         ageGroup: rng.pick(ageFor[p.team]),
         position: p.position,
         gapTeam: p.team,

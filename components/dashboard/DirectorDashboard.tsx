@@ -162,7 +162,10 @@ export function DirectorDashboard() {
           </CardContent>
         </Panel>
 
-        <Panel title="Staff logging coverage" className="lg:col-span-3" action={<span className="text-xs text-muted">Last 14 days</span>}>
+        <Panel title="Staff logging coverage" className="lg:col-span-3" action={<Badge tone="neutral">Sample data · last 14 days</Badge>}>
+          <p className="border-b border-line px-4 py-2.5 text-xs text-muted">
+            Sample data. The players are fictional and every number in this table is invented for the demo. It says nothing about any real coach&apos;s work.
+          </p>
           <div className="overflow-x-auto">
             <table className="tbl">
               <thead>

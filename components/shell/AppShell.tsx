@@ -17,7 +17,7 @@ import { CommandPalette } from "./CommandPalette";
 import { isActiveNav, NAV_ICONS } from "./navIcons";
 import { TourOverlay } from "./TourOverlay";
 
-export const DEMO_BANNER = "Demo build. Sample data. Not affiliated with or endorsed by Atlanta United FC.";
+export const DEMO_BANNER = "Demo build. Every player and every number is invented sample data. Not affiliated with or endorsed by Atlanta United FC.";
 
 function NavLinks() {
   const { role, db } = useApp();
@@ -300,7 +300,7 @@ export function AppShell({ children }: { children: React.ReactNode }) {
                   Privacy and data
                 </Link>
                 <Link href="/pilot" className="font-medium text-ink/90 underline decoration-line underline-offset-2 hover:decoration-accent">
-                  Pilot plan
+                  Possible pilot
                 </Link>
               </footer>
             </div>

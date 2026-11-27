@@ -4,7 +4,16 @@ A clickable demo of **Promesa**, an AI-assisted player development and operation
 
 > Demo build. Sample data. Not affiliated with or endorsed by Atlanta United FC.
 
-It runs entirely on mock data in the browser. There is no backend, no sign-in and no external API. No club crest, logo or trademark is used. The plain-text label "Atlanta United Academy" appears only where a club name is needed.
+It runs entirely on mock data in the browser. There is no backend, no accounts and no external API. The only server-side code is the password gate. No club crest, logo or trademark is used. The plain-text label "Atlanta United Academy" appears only where a club name is needed.
+
+## Password gate
+
+The whole site sits behind a password page (`proxy.ts`). It runs before every request, so no page, script or image is served without the access cookie. The accepted passwords are not in this repository. They are set as environment variables on the host:
+
+- `DEMO_PASSWORDS`: comma-separated list, matched without regard to case
+- `DEMO_GATE_SECRET`: any random string
+
+Locally the gate is off unless `DEMO_PASSWORDS` is set. In production with no passwords set it stays closed. `DEMO_GATE=off` turns it off.
 
 ## Brand
 
@@ -40,7 +49,7 @@ Open http://localhost:3000.
 | `npm run build` | Production build (type checks included) |
 | `npm run start` | Serve the production build |
 | `npm run lint` | ESLint |
-| `npm test` | Unit tests for the Ask Promesa query parser and the pilot timeline (Node's built-in test runner, Node 22.18 or newer) |
+| `npm test` | Unit tests for the Ask Promesa query parser (Node's built-in test runner, Node 22.18 or newer) |
 
 ## Deploy to Vercel
 
@@ -80,7 +89,7 @@ npx vercel deploy --prod
 | `/report/[playerId]` | Parent report (mobile-first) |
 | `/checkin` | Player daily check-in (mobile-first): sleep, soreness, energy, mood |
 | `/privacy` | Privacy and data: who sees what, consent, ownership, export and delete |
-| `/pilot` | Pilot plan and "Schedule a kickoff". The button target is `KICKOFF_LINK` in `lib/contact.ts`. Timeline dates are calculated from today in `lib/pilot.ts` |
+| `/pilot` | A possible pilot: an outline only, assuming a start around January 1 if the club wants one, ending on "Send feedback". The button target is `FEEDBACK_LINK` in `lib/contact.ts` |
 | `/settings` | Reminder toggles, compliance rules, permissions matrix, staff directory, Reset demo |
 | `/settings/import` | Roster import from CSV |
 | `/concordefire` | Private team workspace for Concorde Fire U17 West Elite: league table, upcoming matches, depth chart, roster, attendance, notes |
@@ -144,11 +153,11 @@ The tour (`components/shell/TourOverlay.tsx`) follows him through 9 steps and sw
 6. Health and load (Performance Coach): approve the growth alert
 7. Depth chart (U15 Head Coach): Marcus now shows the minutes cap
 8. Parent report (Parent)
-9. Pilot plan
+9. Your feedback (the possible pilot page)
 
 Actions in the tour change client state through shared functions in `lib/actions.ts`, so later steps show the result. If the presenter skips an action, the tour applies it when moving on.
 
-**Reset demo** (in Settings, on the Pilot plan page and at the end of the tour) rebuilds the seeded state and returns to the Academy Director view.
+**Reset demo** (in Settings, on the Possible pilot page and at the end of the tour) rebuilds the seeded state and returns to the Academy Director view.
 
 ## Data
 
@@ -183,7 +192,7 @@ A stripped-down page for one real team, without the pro academy features (no med
 - **Never commit real player data to this repository.** Real rosters are loaded only through the import page, and only after parent consent and club approval.
 - **Staff names and titles are real**, taken from the public page atlutd.com/academy/staff, with two framing choices made for the demo: Javier Perez is shown as Academy Director (his listed title is Director of Methodology, shown as "Academy Director · Methodology"), and Stewart Lathan leads schooling as Player Welfare and Education Officer. The site lists no IDP role, so the IDP Coach is fictional and marked "Sample staff".
 - **Rule for real staff:** they appear only as authors of neutral or positive coaching notes and as owners of tasks. They always show as fully compliant. Overdue background checks, expiring certifications and similar items belong only to fictional records marked "Sample staff". This is enforced in `data/generate.ts`.
-- **Partner clubs:** Concorde Fire is named only as an organization. All partner-club players are fictional. Partner clubs share data with parent consent. Check MLS NEXT and ECNL rules before contacting players.
+- **Partner clubs** are placeholders ("Local Club 1" to "Local Club 3"), all shown as not connected. No real club is shown sharing player data, and all partner-club players are fictional. Check MLS NEXT and ECNL rules before contacting players.
 - **Welfare notes** are neutral and general by design. The seeded data contains no diagnoses and no sensitive personal details.
 - **College names** on the Progression page are real institutions used only as sample targets for fictional players. No real Atlanta United 2 or first-team player names appear anywhere.
 - **AI features are simulated.** The voice note uses prewritten transcripts with no speech recognition or API calls. Ask Promesa answers questions with plain functions over the seeded data. Prevention alerts are suggestions only, and staff approve every change.

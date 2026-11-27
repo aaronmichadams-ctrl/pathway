@@ -1,6 +1,6 @@
 # Promesa: 5-minute demo script
 
-For presenting to an academy director. The walkthrough follows one fictional player, **Marcus Reed** (U15, #6, central midfielder), from a coach's voice note to the parent's phone, and ends on the pilot plan.
+For presenting to an academy director. The walkthrough follows one fictional player, **Marcus Reed** (U15, #6, central midfielder), from a coach's voice note to the parent's phone, and ends by asking for feedback.
 
 Everything on screen is sample data, and the banner at the top says so.
 
@@ -84,14 +84,14 @@ Role: **Parent**. Best on a phone or a narrow window.
 
 > "Same facts, written for a family. A parent only ever sees their own child."
 
-## 4:25 Step 9: Pilot plan (35 seconds)
+## 4:25 Step 9: Your feedback (35 seconds)
 
-Role: **Academy Director**. Page: **Pilot plan**.
+Role: **Academy Director**. Page: **Possible pilot**.
 
-- Scope: U15 and U16 for 10 weeks. Weekly staff time. Success measures: staff logging coverage of 80% or more, plans up to date, parent report open rate, staff feedback score.
-- Point at **Schedule a kickoff**.
+- The ask is feedback: what would help staff, what is missing, what is wrong. Point at **Send feedback**.
+- Only if asked: the page outlines what a small pilot could look like. Two squads for 10 weeks, starting around January 1 if the club wants one. Nothing is scheduled.
 
-> "What you saw runs on sample data. The pilot is two age groups for ten weeks, and we measure one thing first: are players being logged every week. If that works, everything else you saw follows from it."
+> "What you saw runs on invented sample data. I am not asking for a commitment. I would like to know what you would change. If it is useful, a small pilot could start around January 1, and we would measure one thing first: are players being logged every week."
 
 ---
 

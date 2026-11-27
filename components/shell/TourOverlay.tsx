@@ -87,8 +87,8 @@ export const TOUR_STEPS: TourStep[] = [
     anchors: ["report-summary"],
   },
   {
-    title: "Pilot plan",
-    body: "The next step: U15 and U16 for 10 weeks, with clear success measures and a small weekly time ask from staff.",
+    title: "Your feedback",
+    body: "That is the demo, all of it on invented sample data. Feedback is the only ask: what would help your staff, what is missing and what is wrong. If it proves useful and the club wants one, this page outlines a small pilot that could start around January 1.",
     role: "director",
     href: () => "/pilot",
     anchors: ["pilot-next", "pilot-scope"],
