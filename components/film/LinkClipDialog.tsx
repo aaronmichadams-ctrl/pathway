@@ -99,7 +99,7 @@ export function LinkClipDialog({ playerId }: { playerId?: string }) {
               <div className="max-h-36 overflow-y-auto rounded-lg border border-line bg-bg p-1.5">
                 {options.map((p) => (
                   <label key={p.id} className="flex cursor-pointer items-center gap-2 rounded px-1.5 py-1 text-sm hover:bg-raised">
-                    <input type="checkbox" className="accent-[#F08A3C]" checked={selected.includes(p.id)} onChange={() => toggle(p.id)} />
+                    <input type="checkbox" className="accent-[#ff7a3d]" checked={selected.includes(p.id)} onChange={() => toggle(p.id)} />
                     <span className="text-ink">{p.name}</span>
                     <span className="text-xs text-muted">
                       {p.team} {p.position}

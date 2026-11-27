@@ -158,7 +158,7 @@ export function SessionDrawer({ sessionId, onClose }: { sessionId: string | null
                     : "Match day. The lineup comes from the published depth chart."
                   : "No session plan is needed for this block."}{" "}
                 {session.type === "match" ? (
-                  <Link href={match ? "/matches" : "/depth-chart"} className="font-medium text-accent hover:underline">
+                  <Link href={match ? "/matches" : "/depth-chart"} className="font-medium text-accent-text hover:underline">
                     {match ? "Open match reports" : "Open the depth chart"}
                   </Link>
                 ) : null}
@@ -221,7 +221,7 @@ export function SessionDrawer({ sessionId, onClose }: { sessionId: string | null
             {clips.length === 0 ? (
               <p className="rounded-lg border border-dashed border-line px-3 py-4 text-sm text-muted">
                 No clips linked yet.{" "}
-                <Link href="/film" className="font-medium text-accent hover:underline">
+                <Link href="/film" className="font-medium text-accent-text hover:underline">
                   Link a clip in Film
                 </Link>
               </p>
@@ -238,7 +238,7 @@ export function SessionDrawer({ sessionId, onClose }: { sessionId: string | null
                   </li>
                 ))}
                 <li>
-                  <Link href="/film" className="text-xs font-medium text-accent hover:underline">
+                  <Link href="/film" className="text-xs font-medium text-accent-text hover:underline">
                     Open the clip library
                   </Link>
                 </li>

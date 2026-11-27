@@ -50,7 +50,7 @@ export function ParentReportView({ playerId }: { playerId: string }) {
           <div className="flex items-center gap-3">
             <Avatar name={p.name} size={48} />
             <div className="min-w-0 flex-1">
-              <h1 className="truncate font-display text-xl font-semibold text-ink">{p.name}</h1>
+              <h1 className="truncate font-serif text-2xl font-medium tracking-tight text-ink">{p.name}</h1>
               <p className="text-xs text-muted">
                 {p.team} · #{p.number} · Atlanta United Academy
               </p>

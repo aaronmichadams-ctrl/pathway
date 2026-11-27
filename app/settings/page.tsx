@@ -46,7 +46,7 @@ export default function SettingsPage() {
           <CardContent className="flex h-full flex-col gap-3">
             <div>
               <h2 className="flex items-center gap-2 font-display text-[15px] font-semibold text-ink">
-                <RotateCcw className="size-4 text-accent" aria-hidden="true" /> Reset demo
+                <RotateCcw className="size-4 text-accent-text" aria-hidden="true" /> Reset demo
               </h2>
               <p className="mt-1 text-sm text-muted">Restore the seeded state: notes, approvals, alerts, attendance and the role switcher.</p>
             </div>
@@ -66,11 +66,11 @@ export default function SettingsPage() {
           <CardContent className="flex h-full flex-col gap-3">
             <div>
               <h2 className="flex items-center gap-2 font-display text-[15px] font-semibold text-ink">
-                <ShieldCheck className="size-4 text-accent" aria-hidden="true" /> Privacy and data
+                <ShieldCheck className="size-4 text-accent-text" aria-hidden="true" /> Privacy and data
               </h2>
               <p className="mt-1 text-sm text-muted">Who sees what, what parents sign, who owns the data, and how to export or delete it.</p>
             </div>
-            <Link href="/privacy" className="mt-auto inline-flex items-center gap-1 text-sm font-medium text-accent hover:underline">
+            <Link href="/privacy" className="mt-auto inline-flex items-center gap-1 text-sm font-medium text-accent-text hover:underline">
               Open Privacy and data <ArrowRight className="size-3.5" aria-hidden="true" />
             </Link>
           </CardContent>
@@ -79,11 +79,11 @@ export default function SettingsPage() {
           <CardContent className="flex h-full flex-col gap-3">
             <div>
               <h2 className="flex items-center gap-2 font-display text-[15px] font-semibold text-ink">
-                <Rocket className="size-4 text-accent" aria-hidden="true" /> Pilot plan
+                <Rocket className="size-4 text-accent-text" aria-hidden="true" /> Pilot plan
               </h2>
               <p className="mt-1 text-sm text-muted">U15 and U16 for 10 weeks: scope, staff time, success measures and timeline.</p>
             </div>
-            <Link href="/pilot" className="mt-auto inline-flex items-center gap-1 text-sm font-medium text-accent hover:underline">
+            <Link href="/pilot" className="mt-auto inline-flex items-center gap-1 text-sm font-medium text-accent-text hover:underline">
               Open the pilot plan <ArrowRight className="size-3.5" aria-hidden="true" />
             </Link>
           </CardContent>
@@ -114,7 +114,7 @@ export default function SettingsPage() {
           {can(role, "importRoster") ? (
             <Card>
               <CardContent className="flex flex-wrap items-center gap-3">
-                <span className="flex size-10 items-center justify-center rounded-lg bg-raised text-accent" aria-hidden="true">
+                <span className="flex size-10 items-center justify-center rounded-lg bg-raised text-accent-text" aria-hidden="true">
                   <Upload className="size-5" />
                 </span>
                 <div className="min-w-0 flex-1">
@@ -213,7 +213,7 @@ export default function SettingsPage() {
                       <span className="flex gap-3">
                         {BLOCKS.map((b) => (
                           <label key={b} className="flex items-center gap-1.5 whitespace-nowrap text-[13px] text-ink">
-                            <input type="checkbox" className="accent-[#F08A3C]" checked={r.blocks.includes(b)} onChange={() => toggleBlock(r, b)} />
+                            <input type="checkbox" className="accent-[#ff7a3d]" checked={r.blocks.includes(b)} onChange={() => toggleBlock(r, b)} />
                             {b[0].toUpperCase() + b.slice(1)}
                           </label>
                         ))}

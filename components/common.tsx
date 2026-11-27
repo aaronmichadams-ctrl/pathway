@@ -1,5 +1,5 @@
 import Link from "next/link";
-import { Lock } from "lucide-react";
+import { Check, Contrast, Lock, X, type LucideIcon } from "lucide-react";
 import type { Corner, Player, Position } from "@/data/types";
 import { LINE_OF } from "@/data/types";
 import { STATUS_LABEL } from "@/lib/selectors";
@@ -35,18 +35,22 @@ export function PositionChip({ position, className }: { position: Position; clas
   );
 }
 
-const STATUS_TONE: Record<Player["status"], Tone> = { available: "success", injured: "danger", modified: "warning", capped: "accent" };
+// Brand status colours, always with a word and an icon. A minutes cap is a load change, so it reads as Modified.
+const STATUS_TONE: Record<Player["status"], Tone> = { available: "success", injured: "danger", modified: "warning", capped: "warning" };
+const STATUS_ICON: Record<Player["status"], LucideIcon> = { available: Check, injured: X, modified: Contrast, capped: Contrast };
 
 /** Availability pill. Text always carries the meaning, color is secondary. */
 export function StatusPill({ player, className }: { player: Pick<Player, "status" | "minutesCap">; className?: string }) {
+  const Icon = STATUS_ICON[player.status];
   return (
     <Badge tone={STATUS_TONE[player.status]} className={className}>
+      <Icon aria-hidden="true" />
       {player.status === "capped" && player.minutesCap ? `Capped ${player.minutesCap} min` : STATUS_LABEL[player.status]}
     </Badge>
   );
 }
 
-const CORNER_TONE: Record<Corner, Tone> = { technical: "info", tactical: "teal", physical: "warning", psychological: "accent" };
+const CORNER_TONE: Record<Corner, Tone> = { technical: "info", tactical: "teal", physical: "warning", psychological: "neutral" };
 export function CornerTag({ corner }: { corner: Corner }) {
   return <Badge tone={CORNER_TONE[corner]}>{corner[0].toUpperCase() + corner.slice(1)}</Badge>;
 }
@@ -83,7 +87,7 @@ export function Kpi({
   tone?: "accent" | "teal" | "danger" | "warning" | "success" | "info";
   icon?: React.ReactNode;
 }) {
-  const color = { accent: "text-accent", teal: "text-[#5fd3c5]", danger: "text-danger", warning: "text-warning", success: "text-success", info: "text-info" };
+  const color = { accent: "text-accent-text", teal: "text-[#2cc5b0]", danger: "text-danger", warning: "text-warning", success: "text-success", info: "text-info" };
   return (
     <div className="rounded-xl border border-line bg-surface p-4">
       <div className="flex items-center justify-between gap-2">

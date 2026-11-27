@@ -92,7 +92,7 @@ export function HealthDashboard() {
         <Kpi label="Available" value={count("available")} tone="success" hint="Full training" />
         <Kpi label="Injured" value={count("injured")} tone="danger" hint="In return to play" />
         <Kpi label="Modified or capped" value={count("modified") + count("capped")} tone="warning" hint="Load limits in place" />
-        <Kpi label="Prevention alerts" value={alerts.length} tone="accent" hint="Waiting for staff review" />
+        <Kpi label="Prevention alerts" value={alerts.length} tone="info" hint="Waiting for staff review" />
       </div>
       <Panel title="Open prevention alerts" action={<MoreLink href="/health">Review in Health and load</MoreLink>}>
         <CardContent className="space-y-3">
@@ -130,7 +130,7 @@ export function EducationDashboard() {
     <div className="space-y-5">
       <div className="grid grid-cols-2 gap-3 lg:grid-cols-4">
         <Kpi label="On track" value={recs.length - needs.length} tone="success" hint={`of ${recs.length} players`} />
-        <Kpi label="Need support" value={needs.length} tone="accent" hint="Support plan in place or pending" />
+        <Kpi label="Need support" value={needs.length} tone="info" hint="Support plan in place or pending" />
         <Kpi label="Missing assignments" value={missing} tone="warning" hint={`${recs.reduce((n, a) => n + a.missingOnTravelDays, 0)} linked to travel days`} />
         <Kpi label="Study hall attendance" value={`${Math.round(recs.reduce((n, a) => n + a.studyHallPct, 0) / Math.max(1, recs.length))}%`} hint="Average this term" />
       </div>

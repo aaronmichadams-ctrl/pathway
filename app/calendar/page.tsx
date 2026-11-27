@@ -125,7 +125,7 @@ export default function CalendarPage() {
                       <button
                         type="button"
                         onClick={() => setOpenId(s.id)}
-                        className={cn("block min-h-11 w-full rounded-lg border border-l-4 border-line bg-raised px-2 py-1.5 text-left hover:bg-[#243244]", t.bar)}
+                        className={cn("block min-h-11 w-full rounded-lg border border-l-4 border-line bg-raised px-2 py-1.5 text-left hover:bg-[#2a3a50]", t.bar)}
                       >
                         <span className="flex flex-wrap items-center gap-x-1.5 text-[11px] font-semibold uppercase tracking-wider text-muted">
                           {t.label}

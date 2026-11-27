@@ -67,9 +67,9 @@ export function DirectorDashboard() {
         <Kpi label="Active players" value={visiblePlayers.length} hint={team === "All" ? "Across 5 age groups" : `${team} squad`} icon={<Users />} />
         <Kpi label="Coach notes this week" value={obsWeek.length} hint="Voice, video and session notes" tone="teal" icon={<MessageSquareText />} />
         <Kpi label="Plans up to date" value={`${pct(plansCurrent, visiblePlayers.length)}%`} hint={`${plansCurrent} of ${visiblePlayers.length} reviewed in 30 days`} icon={<TrendingUp />} />
-        <Kpi label="Growth-phase flags" value={growth} hint="Load reduced, staff approved" tone="warning" icon={<Activity />} />
+        <Kpi label="Growth-phase flags" value={growth} hint="Load reduced, staff approved" tone="info" icon={<Activity />} />
         <Kpi label="Compliance rate" value={`${complianceRate(compItems)}%`} hint="Players, parents and staff" tone="success" icon={<ShieldCheck />} />
-        <Kpi label="Need academic support" value={needSupport} hint="Support plans with Education" tone="accent" icon={<GraduationCap />} />
+        <Kpi label="Need academic support" value={needSupport} hint="Support plans with Education" tone="info" icon={<GraduationCap />} />
       </div>
 
       <Panel title="By team" action={<MoreLink href="/players">All players</MoreLink>}>
@@ -106,8 +106,8 @@ export function DirectorDashboard() {
                   <td>{r.injuries ? <Badge tone="danger">{r.injuries} injured</Badge> : <span className="text-muted">None</span>}</td>
                   <td>
                     <div className="flex flex-wrap gap-1">
-                      {r.growth ? <Badge tone="warning">{r.growth} growth phase</Badge> : null}
-                      {r.alerts ? <Badge tone="accent">{r.alerts} open alerts</Badge> : null}
+                      {r.growth ? <Badge tone="info">{r.growth} growth phase</Badge> : null}
+                      {r.alerts ? <Badge tone="neutral">{r.alerts} open alerts</Badge> : null}
                       {!r.growth && !r.alerts ? <span className="text-muted">None</span> : null}
                     </div>
                   </td>

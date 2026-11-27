@@ -6,12 +6,13 @@ import { Suspense, useEffect, useRef, useState } from "react";
 import { Bell, CheckCheck, CheckCircle2, Info, LayoutDashboard, TriangleAlert, X } from "lucide-react";
 import { TEAMS, type RoleKey } from "@/data/types";
 import { fmtDate, relDay } from "@/lib/dates";
-import { canOpen, navFor, ROLES } from "@/lib/permissions";
+import { canOpen, isKnownRoute, navFor, ROLES } from "@/lib/permissions";
 import { notificationsFor } from "@/lib/selectors";
 import { useApp, type TeamFilter } from "@/lib/store";
 import { cn } from "@/lib/utils";
 import { Avatar, NoAccess } from "../common";
 import { BottomTabBar } from "./BottomTabBar";
+import { BrandLockup } from "./Brand";
 import { CommandPalette } from "./CommandPalette";
 import { isActiveNav, NAV_ICONS } from "./navIcons";
 import { TourOverlay } from "./TourOverlay";
@@ -33,10 +34,10 @@ function NavLinks() {
               aria-current={active ? "page" : undefined}
               className={cn(
                 "flex items-center gap-2.5 rounded-lg px-3 py-2 text-sm font-medium",
-                active ? "bg-raised text-ink shadow-[inset_2px_0_0_0_#F08A3C]" : "text-muted hover:bg-raised hover:text-ink",
+                active ? "bg-raised text-ink shadow-[inset_2px_0_0_0_#ff7a3d]" : "text-muted hover:bg-raised hover:text-ink",
               )}
             >
-              <Icon className={cn("size-4", active && "text-accent")} aria-hidden="true" />
+              <Icon className={cn("size-4", active && "text-accent-text")} aria-hidden="true" />
               {item.label}
             </Link>
           </li>
@@ -48,14 +49,8 @@ function NavLinks() {
 
 function Brand() {
   return (
-    <Link href="/" className="flex items-center gap-2.5 px-1">
-      <span className="flex size-8 items-center justify-center rounded-lg bg-accent font-display text-base font-bold text-bg" aria-hidden="true">
-        P
-      </span>
-      <span>
-        <span className="block font-display text-base font-semibold leading-tight text-ink">Pathway</span>
-        <span className="block text-[11px] leading-tight text-muted">Atlanta United Academy</span>
-      </span>
+    <Link href="/" className="flex items-center px-1">
+      <BrandLockup />
     </Link>
   );
 }
@@ -110,7 +105,7 @@ function NotificationBell() {
               type="button"
               disabled={unread.length === 0}
               onClick={() => markNotificationsRead(items.map((n) => n.id))}
-              className="inline-flex items-center gap-1 rounded-md px-1.5 py-1 text-xs font-medium text-accent hover:bg-raised disabled:text-muted disabled:opacity-60"
+              className="inline-flex items-center gap-1 rounded-md px-1.5 py-1 text-xs font-medium text-accent-text hover:bg-raised disabled:text-muted disabled:opacity-60"
             >
               <CheckCheck className="size-3.5" aria-hidden="true" /> Mark all as read
             </button>
@@ -147,7 +142,7 @@ function NotificationBell() {
             })}
           </ul>
           <div className="border-t border-line p-1.5">
-            <Link href="/reminders" onClick={() => setOpen(false)} className="block rounded-lg px-2.5 py-2 text-center text-sm font-medium text-accent hover:bg-raised">
+            <Link href="/reminders" onClick={() => setOpen(false)} className="block rounded-lg px-2.5 py-2 text-center text-sm font-medium text-accent-text hover:bg-raised">
               Open the full Reminders page
             </Link>
           </div>
@@ -167,7 +162,7 @@ function RoleSwitcher() {
       </div>
       <Avatar name={persona.name} size={32} className="hidden sm:inline-flex" />
       <div>
-        <label htmlFor="role-switcher" className="block text-[10px] font-semibold uppercase tracking-wider text-accent">
+        <label htmlFor="role-switcher" className="block text-[10px] font-semibold uppercase tracking-wider text-accent-text">
           View as
         </label>
         <select
@@ -217,7 +212,7 @@ function TeamSwitcher() {
 function Toaster() {
   const { toasts, dismissToast } = useApp();
   return (
-    <div className="no-print pointer-events-none fixed bottom-20 right-4 z-[70] md:bottom-4 flex w-80 max-w-[calc(100vw-2rem)] flex-col gap-2" role="status" aria-live="polite">
+    <div className="no-print pointer-events-none fixed bottom-20 right-4 z-[70] lg:bottom-4 flex w-80 max-w-[calc(100vw-2rem)] flex-col gap-2" role="status" aria-live="polite">
       {toasts.map((t) => {
         const Icon = t.kind === "success" ? CheckCircle2 : t.kind === "warning" ? TriangleAlert : Info;
         return (
@@ -237,13 +232,17 @@ function Toaster() {
 export function AppShell({ children }: { children: React.ReactNode }) {
   const { role, db } = useApp();
   const pathname = usePathname();
-  const allowed = canOpen(role, pathname, db);
+  // Unknown URLs fall through to app/not-found.tsx. "Not available for this role" is only for real pages.
+  // A profile or report for an id that is not on the roster shows that page's own "not found" message.
+  const playerRoute = /^\/(?:players|report)\/([^/]+)\/?$/.exec(pathname);
+  const unknownPlayer = !!playerRoute && !db.players.some((p) => p.id === playerRoute[1]);
+  const allowed = !isKnownRoute(pathname) || unknownPlayer || canOpen(role, pathname, db);
 
   // The private team workspace has its own minimal frame: no sample academy data or personas.
   if (pathname.startsWith("/concordefire")) {
     return (
       <div className="flex min-h-screen flex-col">
-        <div className="no-print border-b border-line bg-[#0a111a] px-3 py-1.5 text-center text-xs text-muted" role="note">
+        <div className="no-print border-b border-line bg-[#0e1621] px-3 py-1.5 text-center text-xs text-muted" role="note">
           Private team workspace. Your roster and notes stay in this browser only. Not an official Concorde Fire product.
         </div>
         <main id="main" className="min-w-0 flex-1 px-3 py-5 md:px-6 md:py-6">
@@ -259,11 +258,11 @@ export function AppShell({ children }: { children: React.ReactNode }) {
       <a href="#main" className="sr-only focus:not-sr-only focus:absolute focus:left-2 focus:top-2 focus:z-[80] focus:rounded-md focus:bg-accent focus:px-3 focus:py-1.5 focus:text-bg">
         Skip to content
       </a>
-      <div className="no-print border-b border-line bg-[#0a111a] px-3 py-1.5 text-center text-xs text-muted" role="note">
+      <div className="no-print border-b border-line bg-[#0e1621] px-3 py-1.5 text-center text-xs text-muted" role="note">
         {DEMO_BANNER}
       </div>
       <div className="flex min-h-0 flex-1">
-        <aside className="no-print sticky top-0 hidden h-screen w-56 shrink-0 flex-col border-r border-line bg-surface md:flex">
+        <aside className="no-print sticky top-0 hidden h-screen w-56 shrink-0 flex-col border-r border-line bg-surface lg:flex">
           <div className="px-3 py-4">
             <Brand />
           </div>
@@ -275,28 +274,28 @@ export function AppShell({ children }: { children: React.ReactNode }) {
 
         <div className="flex min-w-0 flex-1 flex-col">
           <header className="no-print sticky top-0 z-30 border-b border-line bg-surface/95 backdrop-blur">
-            <div className="flex flex-wrap items-center gap-2 px-3 py-2 md:flex-nowrap md:gap-3 md:px-5">
-              <div className="md:hidden">
+            <div className="flex flex-wrap items-center gap-2 px-3 py-2 lg:flex-nowrap lg:gap-3 lg:px-5">
+              <div className="lg:hidden">
                 <Brand />
               </div>
-              <div className="ml-auto md:order-last md:ml-0">
+              <div className="ml-auto lg:order-last lg:ml-0">
                 <RoleSwitcher />
               </div>
-              <div className="flex w-full min-w-0 items-center gap-2 md:w-auto md:flex-1">
+              <div className="flex w-full min-w-0 items-center gap-2 lg:w-auto lg:flex-1">
                 <TeamSwitcher />
                 <CommandPalette />
-                <div className="md:ml-auto">
+                <div className="lg:ml-auto">
                   <NotificationBell />
                 </div>
               </div>
             </div>
           </header>
 
-          <main id="main" className="min-w-0 flex-1 px-3 pb-24 pt-5 md:px-6 md:py-6">
+          <main id="main" className="min-w-0 flex-1 px-3 pb-24 pt-5 lg:px-6 lg:py-6">
             <div className="mx-auto max-w-[1320px]">
               {allowed ? <Suspense fallback={<p className="text-sm text-muted">Loading</p>}>{children}</Suspense> : <NoAccess />}
               <footer className="no-print mt-10 flex flex-wrap items-center gap-x-4 gap-y-1 border-t border-line pt-4 text-xs text-muted">
-                <span>Pathway demo. Fictional players, nothing is stored.</span>
+                <span>Promesa demo. Fictional players, nothing is stored.</span>
                 <Link href="/privacy" className="font-medium text-ink/90 underline decoration-line underline-offset-2 hover:decoration-accent">
                   Privacy and data
                 </Link>

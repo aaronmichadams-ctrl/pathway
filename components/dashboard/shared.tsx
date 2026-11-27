@@ -21,7 +21,7 @@ export function TourButton() {
 
 export function MoreLink({ href, children }: { href: string; children: React.ReactNode }) {
   return (
-    <Link href={href} className="inline-flex items-center gap-1 text-sm font-medium text-accent hover:underline">
+    <Link href={href} className="inline-flex items-center gap-1 text-sm font-medium text-accent-text hover:underline">
       {children} <ArrowRight className="size-3.5" aria-hidden="true" />
     </Link>
   );

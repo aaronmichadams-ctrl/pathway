@@ -3,7 +3,7 @@
 import Link from "next/link";
 import { useState } from "react";
 import { CartesianGrid, Line, LineChart, ResponsiveContainer, Tooltip, XAxis, YAxis } from "recharts";
-import { CheckCircle2, Flame, Info } from "lucide-react";
+import { CalendarCheck, CheckCircle2, Info } from "lucide-react";
 import type { Player, PreventionAlert, WellnessEntry } from "@/data/types";
 import { fmtDate, isoIn } from "@/lib/dates";
 import { playerById } from "@/lib/selectors";
@@ -23,8 +23,8 @@ const QUESTIONS = [
 type Key = (typeof QUESTIONS)[number]["key"];
 type Values = Record<Key, number>;
 
-const TOOLTIP_STYLE = { background: "#1C2938", border: "1px solid #243244", borderRadius: 8, color: "#E8EEF4", fontSize: 12 };
-const AXIS = { fill: "#93A3B5", fontSize: 11 };
+const TOOLTIP_STYLE = { background: "#1c2a3d", border: "1px solid #2a3a50", borderRadius: 8, color: "#eef2f6", fontSize: 12 };
+const AXIS = { fill: "#a3b1c2", fontSize: 11 };
 
 /** Consecutive days with a check-in, counting back from today (or yesterday if today is not in yet). */
 function streakOf(wellness: WellnessEntry[]): number {
@@ -183,9 +183,9 @@ export default function CheckinPage() {
     Mood: w.mood,
   }));
   const series = [
-    { key: "Sleep", color: "#6FB7FF", dash: undefined },
-    { key: "Soreness", color: "#F08A3C", dash: "5 3" },
-    { key: "Energy", color: "#7FD1B5", dash: "2 3" },
+    { key: "Sleep", color: "#8db4ff", dash: undefined },
+    { key: "Soreness", color: "#ff7a3d", dash: "5 3" },
+    { key: "Energy", color: "#2cc5b0", dash: "2 3" },
     { key: "Mood", color: "#B79CE0", dash: "8 3 2 3" },
   ] as const;
 
@@ -194,8 +194,8 @@ export default function CheckinPage() {
       <PageHeader title={`Hi ${me.firstName}`} subtitle="Daily check-in. Four taps, about 20 seconds." />
 
       <div className="flex items-center gap-3 rounded-xl border border-line bg-surface p-4">
-        <span className="flex size-12 shrink-0 items-center justify-center rounded-full bg-accent/15 text-accent">
-          <Flame className="size-6" aria-hidden="true" />
+        <span className="flex size-12 shrink-0 items-center justify-center rounded-full bg-accent/15 text-accent-text">
+          <CalendarCheck className="size-6" aria-hidden="true" />
         </span>
         <div>
           <p className="font-display text-2xl font-semibold leading-tight text-ink">
@@ -230,8 +230,8 @@ export default function CheckinPage() {
               >
                 <ResponsiveContainer width="100%" height="100%">
                   <LineChart data={trend} margin={{ top: 8, right: 8, left: -28, bottom: 0 }}>
-                    <CartesianGrid stroke="#243244" vertical={false} />
-                    <XAxis dataKey="day" tick={AXIS} axisLine={{ stroke: "#243244" }} tickLine={false} />
+                    <CartesianGrid stroke="#2a3a50" vertical={false} />
+                    <XAxis dataKey="day" tick={AXIS} axisLine={{ stroke: "#2a3a50" }} tickLine={false} />
                     <YAxis tick={AXIS} axisLine={false} tickLine={false} domain={[1, 5]} ticks={[1, 2, 3, 4, 5]} />
                     <Tooltip contentStyle={TOOLTIP_STYLE} />
                     {series.map((s) => (

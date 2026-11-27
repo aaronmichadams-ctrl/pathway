@@ -31,11 +31,11 @@ export function BottomTabBar() {
   const tabCls = (active: boolean) =>
     cn(
       "flex min-w-0 flex-1 flex-col items-center justify-center gap-0.5 px-0.5 pb-1.5 pt-2 text-[10px] font-medium leading-tight",
-      active ? "text-ink shadow-[inset_0_2px_0_0_#F08A3C]" : "text-muted",
+      active ? "text-ink shadow-[inset_0_2px_0_0_#ff7a3d]" : "text-muted",
     );
 
   return (
-    <nav aria-label="Main" className="no-print fixed inset-x-0 bottom-0 z-40 border-t border-line bg-surface/95 pb-[env(safe-area-inset-bottom)] backdrop-blur md:hidden">
+    <nav aria-label="Main" className="no-print fixed inset-x-0 bottom-0 z-40 border-t border-line bg-surface/95 pb-[env(safe-area-inset-bottom)] backdrop-blur lg:hidden">
       <ul className="flex">
         {tabs.map((item) => {
           const Icon = NAV_ICONS[item.icon] ?? LayoutDashboard;
@@ -43,7 +43,7 @@ export function BottomTabBar() {
           return (
             <li key={item.href} className="flex min-w-0 flex-1">
               <Link href={item.href} aria-current={active ? "page" : undefined} className={tabCls(active)}>
-                <Icon className={cn("size-5", active && "text-accent")} aria-hidden="true" />
+                <Icon className={cn("size-5", active && "text-accent-text")} aria-hidden="true" />
                 <span className="max-w-full truncate">{SHORT[item.label] ?? item.label}</span>
               </Link>
             </li>
@@ -54,15 +54,15 @@ export function BottomTabBar() {
             <DialogPrimitive.Root open={open} onOpenChange={setOpen}>
               <DialogPrimitive.Trigger asChild>
                 <button type="button" className={tabCls(restActive)} aria-label="More pages">
-                  <MoreHorizontal className={cn("size-5", restActive && "text-accent")} aria-hidden="true" />
+                  <MoreHorizontal className={cn("size-5", restActive && "text-accent-text")} aria-hidden="true" />
                   <span>More</span>
                 </button>
               </DialogPrimitive.Trigger>
               <DialogPrimitive.Portal>
-                <DialogPrimitive.Overlay className="fixed inset-0 z-50 bg-black/60 md:hidden" />
+                <DialogPrimitive.Overlay className="fixed inset-0 z-50 bg-black/60 lg:hidden" />
                 <DialogPrimitive.Content
                   aria-describedby={undefined}
-                  className="fixed inset-x-0 bottom-0 z-50 max-h-[80dvh] overflow-y-auto rounded-t-2xl border-t border-line bg-surface p-3 pb-[calc(0.75rem+env(safe-area-inset-bottom))] shadow-2xl md:hidden"
+                  className="fixed inset-x-0 bottom-0 z-50 max-h-[80dvh] overflow-y-auto rounded-t-2xl border-t border-line bg-surface p-3 pb-[calc(0.75rem+env(safe-area-inset-bottom))] shadow-2xl lg:hidden"
                 >
                   <div className="mb-2 flex items-center justify-between px-1">
                     <DialogPrimitive.Title className="font-display text-base font-semibold text-ink">More</DialogPrimitive.Title>
@@ -85,7 +85,7 @@ export function BottomTabBar() {
                               active ? "bg-raised text-ink" : "text-ink/90 hover:bg-raised",
                             )}
                           >
-                            <Icon className={cn("size-4 shrink-0", active ? "text-accent" : "text-muted")} aria-hidden="true" />
+                            <Icon className={cn("size-4 shrink-0", active ? "text-accent-text" : "text-muted")} aria-hidden="true" />
                             <span className="truncate">{item.label}</span>
                           </Link>
                         </li>

@@ -30,7 +30,7 @@ function AvailabilityPills({ player, team }: { player: Player; team: TeamKey }) 
           <Lock aria-hidden="true" /> Injured
         </Badge>
       ) : null}
-      {player.status === "capped" ? <Badge tone="accent">Capped {player.minutesCap ?? 45} min</Badge> : null}
+      {player.status === "capped" ? <Badge tone="warning">Capped {player.minutesCap ?? 45} min</Badge> : null}
       {player.status === "modified" ? <Badge tone="warning">Modified</Badge> : null}
       {player.playingUpTo === team ? <Badge tone="info">Playing up from {player.team}</Badge> : null}
     </>
@@ -297,7 +297,7 @@ export default function DepthChartPage() {
               {compare ? (
                 <div className="mt-3 rounded-lg border border-line bg-raised p-3 text-sm">
                   <p className="flex items-center gap-1.5 font-medium text-ink">
-                    <ArrowRightLeft className="size-4 text-accent" aria-hidden="true" />
+                    <ArrowRightLeft className="size-4 text-accent-text" aria-hidden="true" />
                     {cameIn.length === 0 && wentOut.length === 0 ? "No changes from the last XI." : `${Math.max(cameIn.length, wentOut.length)} changes from the last XI`}
                   </p>
                   {cameIn.length ? (
@@ -328,7 +328,7 @@ export default function DepthChartPage() {
             {bench.length === 0 ? (
               <Empty>
                 No fit substitutes available.{" "}
-                <Link href="/health" className="font-medium text-accent hover:underline">
+                <Link href="/health" className="font-medium text-accent-text hover:underline">
                   Check availability in Health and load
                 </Link>
               </Empty>
@@ -367,7 +367,7 @@ export default function DepthChartPage() {
               <Badge tone="danger">
                 <Lock aria-hidden="true" /> Injured
               </Badge>
-              <Badge tone="accent">Minutes capped</Badge>
+              <Badge tone="warning">Minutes capped</Badge>
               <Badge tone="info">Playing up</Badge>
             </div>
           </CardHeader>

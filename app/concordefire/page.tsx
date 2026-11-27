@@ -375,7 +375,7 @@ function DepthTab({ state, set }: { state: TeamState; set: (fn: (s: TeamState) =
                     <span
                       className={cn(
                         "flex size-9 items-center justify-center rounded-full border-2 font-display text-sm font-bold",
-                        player ? "border-white/80 bg-[#16212E] text-ink" : "border-dashed border-white/50 text-white/70",
+                        player ? "border-white/80 bg-[#152030] text-ink" : "border-dashed border-white/50 text-white/70",
                       )}
                     >
                       {player ? player.number : "?"}
@@ -815,7 +815,7 @@ function MatchesTab({ state, set }: { state: TeamState; set: (fn: (s: TeamState)
             </ul>
           )}
           <p className="border-t border-line px-4 py-2.5 text-xs">
-            <a href={LEAGUE.sourceUrl} target="_blank" rel="noreferrer" className="inline-flex items-center gap-1 text-accent hover:underline">
+            <a href={LEAGUE.sourceUrl} target="_blank" rel="noreferrer" className="inline-flex items-center gap-1 text-accent-text hover:underline">
               League schedule on GotSport <ExternalLink className="size-3.5" aria-hidden="true" />
             </a>
           </p>
@@ -903,7 +903,7 @@ export default function ConcordeFirePage() {
             </>
           ) : null}
           <Button asChild variant="ghost" size="sm">
-            <Link href="/">Pathway demo</Link>
+            <Link href="/">Promesa demo</Link>
           </Button>
         </div>
       </div>
@@ -911,7 +911,7 @@ export default function ConcordeFirePage() {
       {nextMatch ? (
         <div className="mb-4 flex flex-wrap items-center gap-x-4 gap-y-1 rounded-xl border border-accent/40 bg-accent/10 px-4 py-3 text-sm">
           <span className="inline-flex items-center gap-1.5 font-display font-semibold text-ink">
-            <CalendarDays className="size-4 text-accent" aria-hidden="true" /> Next match
+            <CalendarDays className="size-4 text-accent-text" aria-hidden="true" /> Next match
           </span>
           <span className="text-ink">
             {nextMatch.home ? "vs" : "at"} {nextMatch.opponent}

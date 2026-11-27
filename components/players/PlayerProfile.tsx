@@ -27,8 +27,8 @@ import { Dialog, DialogContent, DialogFooter, DialogTrigger } from "@/components
 import { Field, Input, Select, Textarea } from "@/components/ui/input";
 import { Tabs, TabsContent, TabsList, TabsTrigger } from "@/components/ui/tabs";
 
-const TOOLTIP_STYLE = { background: "#1C2938", border: "1px solid #243244", borderRadius: 8, color: "#E8EEF4", fontSize: 12 };
-const AXIS = { fill: "#93A3B5", fontSize: 11 };
+const TOOLTIP_STYLE = { background: "#1c2a3d", border: "1px solid #2a3a50", borderRadius: 8, color: "#eef2f6", fontSize: 12 };
+const AXIS = { fill: "#a3b1c2", fontSize: 11 };
 
 function InfoCard({ label, value, hint }: { label: string; value: React.ReactNode; hint?: string }) {
   return (
@@ -59,7 +59,7 @@ function Overview({ player }: { player: Player }) {
         <InfoCard label="Birth quarter" value={`Q${player.birthQuarter}`} hint={`Born ${fmtDate(player.birthDate, { month: "short", day: "numeric", year: "numeric" })}, age ${ageOn(player.birthDate)}`} />
         <InfoCard
           label="Growth status"
-          value={player.growthPhase ? <span className="text-accent">Growth phase</span> : "Steady"}
+          value={player.growthPhase ? <span className="text-accent-text">Growth phase</span> : "Steady"}
           hint={player.growthPhase ? "Training load reduced" : "No load change needed"}
         />
         <InfoCard
@@ -105,8 +105,8 @@ function Overview({ player }: { player: Player }) {
           <div className="h-56" role="img" aria-label={`Weekly training minutes: ${data.map((d) => `${d.week} ${d.minutes}${d.reduced ? " reduced" : ""}`).join(", ")}`}>
             <ResponsiveContainer width="100%" height="100%">
               <BarChart data={data} margin={{ top: 8, right: 8, left: -16, bottom: 0 }}>
-                <CartesianGrid stroke="#243244" vertical={false} />
-                <XAxis dataKey="week" tick={AXIS} axisLine={{ stroke: "#243244" }} tickLine={false} />
+                <CartesianGrid stroke="#2a3a50" vertical={false} />
+                <XAxis dataKey="week" tick={AXIS} axisLine={{ stroke: "#2a3a50" }} tickLine={false} />
                 <YAxis tick={AXIS} axisLine={false} tickLine={false} />
                 <Tooltip
                   cursor={{ fill: "rgba(255,255,255,0.04)" }}
@@ -115,7 +115,7 @@ function Overview({ player }: { player: Player }) {
                 />
                 <Bar dataKey="minutes" radius={[4, 4, 0, 0]} isAnimationActive={false}>
                   {data.map((d) => (
-                    <Cell key={d.week} fill={d.reduced ? "#F08A3C" : "#2BB3A3"} />
+                    <Cell key={d.week} fill={d.reduced ? "#ff7a3d" : "#2cc5b0"} />
                   ))}
                 </Bar>
               </BarChart>
@@ -167,7 +167,7 @@ function DevelopmentPlan({ player }: { player: Player }) {
                   )}
                 </div>
                 <h3 className="flex items-start gap-2 font-display text-base font-semibold text-ink">
-                  <Target className="mt-0.5 size-4 shrink-0 text-accent" aria-hidden="true" />
+                  <Target className="mt-0.5 size-4 shrink-0 text-accent-text" aria-hidden="true" />
                   {f.title}
                 </h3>
                 {f.principleId ? <PrincipleChip principleId={f.principleId} /> : null}
@@ -480,14 +480,14 @@ function HealthTab({ player }: { player: Player }) {
             <div className="h-56" role="img" aria-label={`Height by month: ${growth.map((g) => `${g.month} ${g.height} cm`).join(", ")}`}>
               <ResponsiveContainer width="100%" height="100%">
                 <LineChart data={growth} margin={{ top: 8, right: 12, left: -12, bottom: 0 }}>
-                  <CartesianGrid stroke="#243244" vertical={false} />
-                  <XAxis dataKey="month" tick={AXIS} axisLine={{ stroke: "#243244" }} tickLine={false} />
+                  <CartesianGrid stroke="#2a3a50" vertical={false} />
+                  <XAxis dataKey="month" tick={AXIS} axisLine={{ stroke: "#2a3a50" }} tickLine={false} />
                   <YAxis tick={AXIS} axisLine={false} tickLine={false} domain={[Math.floor(Math.min(...heights) - 1), Math.ceil(Math.max(...heights) + 1)]} />
                   <Tooltip contentStyle={TOOLTIP_STYLE} formatter={(v) => [`${v} cm`, "Height"]} />
                   {player.growthPhase && bandStart && bandEnd ? (
-                    <ReferenceArea x1={bandStart} x2={bandEnd} fill="#F08A3C" fillOpacity={0.14} stroke="#F08A3C" strokeOpacity={0.4} label={{ value: "Growth phase", fill: "#F08A3C", fontSize: 11, position: "insideTop" }} />
+                    <ReferenceArea x1={bandStart} x2={bandEnd} fill="#ff7a3d" fillOpacity={0.14} stroke="#ff7a3d" strokeOpacity={0.4} label={{ value: "Growth phase", fill: "#ff7a3d", fontSize: 11, position: "insideTop" }} />
                   ) : null}
-                  <Line type="monotone" dataKey="height" stroke="#6FB7FF" strokeWidth={2} dot={{ r: 3, fill: "#6FB7FF" }} isAnimationActive={false} />
+                  <Line type="monotone" dataKey="height" stroke="#8db4ff" strokeWidth={2} dot={{ r: 3, fill: "#8db4ff" }} isAnimationActive={false} />
                 </LineChart>
               </ResponsiveContainer>
             </div>
@@ -729,7 +729,7 @@ function AddWelfareCheckin({ player }: { player: Player }) {
           <Field label="Note" htmlFor="wf-note">
             <Textarea id="wf-note" required value={note} onChange={(e) => setNote(e.target.value)} placeholder="Short, general note. For example: settling in well with the new group." />
           </Field>
-          <p className="text-xs text-muted">Keep notes short and general. Detailed or sensitive information does not belong in Pathway.</p>
+          <p className="text-xs text-muted">Keep notes short and general. Detailed or sensitive information does not belong in Promesa.</p>
           <DialogFooter>
             <Button variant="outline" onClick={() => setOpen(false)}>
               Cancel

@@ -1,7 +1,9 @@
 "use client";
 
 import { CalendarCheck, CheckCircle2, Clock, Mail, RotateCcw, Target } from "lucide-react";
-import { fmtDate, isoIn } from "@/lib/dates";
+import { KICKOFF_LINK } from "@/lib/contact";
+import { fmtDate, startOfToday } from "@/lib/dates";
+import { pilotTimeline, type PilotMilestoneKey } from "@/lib/pilot";
 import { useApp } from "@/lib/store";
 import { Kpi, Notice, PageHeader } from "@/components/common";
 import { Badge } from "@/components/ui/badge";
@@ -36,17 +38,23 @@ const MEASURES = [
   { label: "Staff feedback score", target: "4 of 5", detail: "Short survey at week 5 and week 10" },
 ];
 
-const MILESTONES = [
-  { inDays: 7, title: "Kickoff", detail: "Agree scope, name a pilot lead on each side, confirm consent wording with the club." },
-  { inDays: 14, title: "Setup complete", detail: "Rosters for U15 and U16 loaded after parent consent. Staff accounts and roles in place." },
-  { inDays: 21, title: "Week 1: staff start logging", detail: "30 minute onboarding per staff group. First voice notes and attendance." },
-  { inDays: 49, title: "Week 5: mid-point review", detail: "Coverage numbers, first parent reports sent, staff survey. Adjust what is not working." },
-  { inDays: 84, title: "Week 10: pilot ends", detail: "Final numbers against the success measures and staff feedback." },
-  { inDays: 91, title: "Decision meeting", detail: "Review results with the Academy Director and decide on a full academy rollout." },
+// Dates come from lib/pilot.ts, calculated from today's date.
+const MILESTONES: { key: PilotMilestoneKey; title: string; detail: string }[] = [
+  { key: "kickoff", title: "Kickoff", detail: "Agree scope, name a pilot lead on each side, confirm consent wording with the club." },
+  { key: "setup", title: "Setup complete", detail: "Rosters for U15 and U16 loaded after parent consent. Staff accounts and roles in place." },
+  { key: "week1", title: "Week 1: staff start logging", detail: "30 minute onboarding per staff group. First voice notes and attendance." },
+  { key: "midpoint", title: "Week 5: mid-point review", detail: "Coverage numbers, first parent reports sent, staff survey. Adjust what is not working." },
+  { key: "end", title: "Week 10: pilot ends", detail: "Final numbers against the success measures and staff feedback." },
+  { key: "decision", title: "Decision meeting", detail: "Review results with the Academy Director and decide on a full academy rollout." },
 ];
 
 export default function PilotPage() {
   const { resetDemo, toast } = useApp();
+  const timeline = pilotTimeline(startOfToday());
+  const kickoffDay = fmtDate(timeline.dates.kickoff, { weekday: "long", month: "short", day: "numeric" });
+  const timelineNote = `${timeline.kickoffNextWeek ? `Dates assume a kickoff next week, on ${kickoffDay}.` : `Dates assume a kickoff on ${kickoffDay}, after the holiday break.`}${
+    timeline.holidayAdjusted ? " The Dec 24 to Jan 1 holiday week is not counted as a pilot week." : ""
+  }`;
   return (
     <div className="mx-auto max-w-5xl space-y-5">
       <PageHeader title="Pilot plan" subtitle="The next step: a 10 week pilot with two age groups and clear success measures." />
@@ -82,7 +90,7 @@ export default function PilotPage() {
           <CardHeader>
             <div>
               <CardTitle className="flex items-center gap-2">
-                <Target className="size-4 text-accent" aria-hidden="true" /> Success measures
+                <Target className="size-4 text-accent-text" aria-hidden="true" /> Success measures
               </CardTitle>
               <CardDescription>Agreed at kickoff and reported every week.</CardDescription>
             </div>
@@ -107,7 +115,7 @@ export default function PilotPage() {
         <CardHeader>
           <div>
             <CardTitle className="flex items-center gap-2">
-              <Clock className="size-4 text-accent" aria-hidden="true" /> Weekly staff time required
+              <Clock className="size-4 text-accent-text" aria-hidden="true" /> Weekly staff time required
             </CardTitle>
             <CardDescription>Estimates per person per week. Voice notes replace typing, so most of this happens on the walk back from the field.</CardDescription>
           </div>
@@ -138,9 +146,9 @@ export default function PilotPage() {
         <CardHeader>
           <div>
             <CardTitle className="flex items-center gap-2">
-              <CalendarCheck className="size-4 text-accent" aria-hidden="true" /> Timeline and milestones
+              <CalendarCheck className="size-4 text-accent-text" aria-hidden="true" /> Timeline and milestones
             </CardTitle>
-            <CardDescription>Dates assume a kickoff next week.</CardDescription>
+            <CardDescription>{timelineNote}</CardDescription>
           </div>
         </CardHeader>
         <CardContent>
@@ -148,7 +156,7 @@ export default function PilotPage() {
             {MILESTONES.map((m, i) => (
               <li key={m.title} className="relative">
                 <span aria-hidden="true" className={`absolute -left-[26px] top-1 size-3 rounded-full border-2 border-bg ${i === 0 ? "bg-accent" : "bg-teal"}`} />
-                <p className="text-xs font-semibold uppercase tracking-wider text-muted">{fmtDate(isoIn(m.inDays), { weekday: "short", month: "short", day: "numeric" })}</p>
+                <p className="text-xs font-semibold uppercase tracking-wider text-muted">{fmtDate(timeline.dates[m.key], { weekday: "short", month: "short", day: "numeric" })}</p>
                 <p className="font-display text-[15px] font-semibold text-ink">{m.title}</p>
                 <p className="text-sm text-muted">{m.detail}</p>
               </li>
@@ -158,7 +166,7 @@ export default function PilotPage() {
       </Card>
 
       <Notice tone="info">
-        Real player data is only loaded after parent consent and club approval. The club owns its data and Pathway processes it on the club&apos;s behalf.
+        Real player data is only loaded after parent consent and club approval. The club owns its data and Promesa processes it on the club&apos;s behalf.
       </Notice>
 
       <div data-tour="pilot-next" className="flex flex-col items-start gap-3 rounded-xl border border-accent/50 bg-surface p-5 sm:flex-row sm:items-center sm:justify-between">
@@ -168,7 +176,7 @@ export default function PilotPage() {
         </div>
         <div className="flex flex-wrap gap-2">
           <Button asChild size="lg">
-            <a href="mailto:?subject=Pathway%20pilot%20kickoff">
+            <a href={KICKOFF_LINK} target="_blank" rel="noopener noreferrer">
               <Mail /> Schedule a kickoff
             </a>
           </Button>

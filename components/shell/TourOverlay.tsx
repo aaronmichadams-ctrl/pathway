@@ -1,12 +1,13 @@
 "use client";
 
 import { usePathname, useRouter } from "next/navigation";
-import { useEffect, useState } from "react";
+import { useEffect, useRef, useState } from "react";
 import { ArrowLeft, ArrowRight, RotateCcw, X } from "lucide-react";
 import type { Dataset, RoleKey } from "@/data/types";
 import { approveHeroAlert, approveWeeklyList, saveHeroNote } from "@/lib/actions";
-import { ROLE_BY_KEY } from "@/lib/permissions";
-import { useApp } from "@/lib/store";
+import { canOpen, ROLE_BY_KEY } from "@/lib/permissions";
+import { useApp, type TeamFilter } from "@/lib/store";
+import { cn } from "@/lib/utils";
 import { Button } from "../ui/button";
 
 export interface TourStep {
@@ -97,15 +98,34 @@ export const TOUR_STEPS: TourStep[] = [
 type Rect = { top: number; left: number; width: number; height: number };
 
 export function TourOverlay() {
-  const { tourStep, setTourStep, setRole, db, update, resetDemo, toast } = useApp();
+  const { tourStep, setTourStep, role, setRole, team, setTeam, teamLock, db, update, resetDemo, toast } = useApp();
   const router = useRouter();
   const pathname = usePathname();
   const [rect, setRect] = useState<Rect | null>(null);
+  // The popup sits at the bottom of the screen and moves to the top when it would cover the highlighted element.
+  const [placeTop, setPlaceTop] = useState(false);
+  const popupRef = useRef<HTMLDivElement>(null);
+  // Role and team filter the viewer had before the tour, restored when it ends.
+  const before = useRef<{ role: RoleKey; team: TeamFilter | null } | null>(null);
   const step = tourStep === null ? null : TOUR_STEPS[tourStep];
 
   // Switch role and route when the step changes.
   useEffect(() => {
-    if (!step || tourStep === null) return;
+    if (!step || tourStep === null) {
+      // Tour finished or closed: give the viewer their own role and team filter back.
+      const b = before.current;
+      if (!b) return;
+      before.current = null;
+      setRole(b.role);
+      if (b.team) setTeam(b.team);
+      if (!canOpen(b.role, pathname, db)) router.push("/");
+      return;
+    }
+    if (!before.current) {
+      before.current = { role, team: teamLock ? null : team };
+      // The story follows a U15 player, so a team filter left on another age group would hide him.
+      setTeam("All");
+    }
     // Apply the actions of this and every earlier step, so the story is always consistent.
     update((d) => TOUR_STEPS.slice(0, tourStep + 1).reduce((acc, s) => (s.prepare ? s.prepare(acc) : acc), d));
     setRole(step.role);
@@ -117,10 +137,12 @@ export function TourOverlay() {
   useEffect(() => {
     if (!step) return;
     let scrolled = false;
+    let lastTop: number | null = null;
     const measure = () => {
       const el = step.anchors.map((a) => document.querySelector<HTMLElement>(`[data-tour="${a}"]`)).find(Boolean);
       if (!el) {
         setRect(null);
+        setPlaceTop(false);
         return;
       }
       if (!scrolled) {
@@ -129,6 +151,14 @@ export function TourOverlay() {
       }
       const r = el.getBoundingClientRect();
       setRect({ top: r.top - 6, left: r.left - 6, width: r.width + 12, height: r.height + 12 });
+      // Once scrolling has settled, check whether the popup would sit on top of the highlight.
+      if (lastTop !== null && Math.abs(lastTop - r.top) < 1) {
+        const h = popupRef.current?.offsetHeight ?? 220;
+        const bottomGap = window.innerWidth >= 1024 ? 12 : 72;
+        const popupTop = window.innerHeight - bottomGap - h;
+        setPlaceTop(r.bottom > popupTop - 8 && r.top >= h + 24);
+      }
+      lastTop = r.top;
     };
     const id = window.setInterval(measure, 250);
     window.addEventListener("resize", measure);
@@ -160,13 +190,17 @@ export function TourOverlay() {
         <div aria-hidden="true" className="pointer-events-none fixed inset-0 z-[60] bg-[rgba(5,10,16,0.45)]" />
       )}
       <div
+        ref={popupRef}
         role="dialog"
         aria-label={`Demo tour, step ${tourStep + 1} of ${TOUR_STEPS.length}`}
-        className="fixed inset-x-3 bottom-[4.5rem] z-[65] md:bottom-3 mx-auto max-w-xl rounded-xl border border-accent/60 bg-surface p-4 shadow-2xl"
+        className={cn(
+          "fixed inset-x-3 z-[65] mx-auto max-h-[calc(100dvh-6rem)] max-w-xl overflow-y-auto rounded-xl border border-accent/60 bg-surface p-4 shadow-2xl",
+          placeTop ? "top-3" : "bottom-[4.5rem] lg:bottom-3",
+        )}
       >
         <div className="flex items-start justify-between gap-3">
           <div>
-            <p className="text-[11px] font-semibold uppercase tracking-wider text-accent">
+            <p className="text-[11px] font-semibold uppercase tracking-wider text-accent-text">
               Step {tourStep + 1} of {TOUR_STEPS.length} · Viewing as {ROLE_BY_KEY[step.role].label}
             </p>
             <h2 className="mt-0.5 font-display text-lg font-semibold text-ink">{step.title}</h2>
@@ -188,6 +222,7 @@ export function TourOverlay() {
                 variant="outline"
                 size="sm"
                 onClick={() => {
+                  before.current = null;
                   resetDemo();
                   router.push("/");
                   toast("Demo reset to the seeded state.", "info");

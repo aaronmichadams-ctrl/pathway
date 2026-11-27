@@ -2,23 +2,40 @@
 
 @theme inline {
   --color-bg: #0e1621;
-  --color-surface: #16212e;
-  --color-raised: #1c2938;
-  --color-line: #243244;
-  --color-ink: #e8eef4;
-  --color-muted: #93a3b5;
-  --color-accent: #f08a3c;
-  --color-teal: #2bb3a3;
-  --color-info: #6fb7ff;
-  --color-danger: #f2877a;
-  --color-warning: #f5b26b;
-  --color-success: #7fd1b5;
+  --color-surface: #152030;
+  --color-raised: #1c2a3d;
+  --color-line: #2a3a50;
+  --color-ink: #eef2f6;
+  --color-muted: #a3b1c2;
+  --color-accent: #ff7a3d;
+  --color-accent-hover: #ff915e;
+  --color-accent-text: #ff8a54;
+  --color-accent-soft: #3a2419;
+  --color-line-strong: #64788f;
+  --color-faint: #8494a8;
+  --color-teal-soft: #13332f;
+  --color-info-soft: #1a2742;
+  --color-danger-soft: #3d1a1c;
+  --color-warning-soft: #3a2d12;
+  --color-teal: #2cc5b0;
+  --color-info: #8db4ff;
+  --color-danger: #ff6b6b;
+  --color-warning: #f5b940;
+  --color-success: #2cc5b0;
   --color-pos-gk: #7a5bb0;
   --color-pos-def: #1f6e5a;
   --color-pos-mid: #2d6a8f;
   --color-pos-att: #c2502f;
-  --font-sans: var(--font-inter), ui-sans-serif, system-ui, sans-serif;
-  --font-display: var(--font-space-grotesk), ui-sans-serif, system-ui, sans-serif;
+  /* Promesa type: IBM Plex Sans for the whole app. Newsreader only in the parent report and quoted coach notes. */
+  --font-sans: var(--font-plex-sans), "Helvetica Neue", Arial, sans-serif;
+  --font-display: var(--font-plex-sans), "Helvetica Neue", Arial, sans-serif;
+  --font-serif: var(--font-newsreader), Georgia, "Times New Roman", serif;
+  --font-mono: var(--font-plex-mono), ui-monospace, Menlo, monospace;
+  /* Promesa corners: 6px badges and inputs, 10px buttons and cards, 16px modals. */
+  --radius-md: 6px;
+  --radius-lg: 10px;
+  --radius-xl: 10px;
+  --radius-2xl: 16px;
 }
 
 html {
@@ -27,20 +44,22 @@ html {
 
 body {
   background: #0e1621;
-  color: #e8eef4;
-  font-family: var(--font-inter), ui-sans-serif, system-ui, sans-serif;
+  color: #eef2f6;
+  font-family: var(--font-plex-sans), "Helvetica Neue", Arial, sans-serif;
   font-size: 14px;
+  /* Every number in a stat, table or chart uses tabular figures. */
+  font-variant-numeric: tabular-nums;
 }
 
 h1,
 h2,
 h3,
 .font-display {
-  font-family: var(--font-space-grotesk), ui-sans-serif, system-ui, sans-serif;
+  font-family: var(--font-plex-sans), "Helvetica Neue", Arial, sans-serif;
 }
 
 :focus-visible {
-  outline: 2px solid #f08a3c;
+  outline: 2px solid #8db4ff;
   outline-offset: 2px;
   border-radius: 4px;
 }
@@ -68,18 +87,18 @@ button:disabled {
   font-weight: 600;
   letter-spacing: 0.06em;
   text-transform: uppercase;
-  color: #93a3b5;
+  color: #a3b1c2;
   padding: 8px 12px;
-  border-bottom: 1px solid #243244;
+  border-bottom: 1px solid #2a3a50;
   white-space: nowrap;
 }
 .tbl td {
   padding: 8px 12px;
-  border-bottom: 1px solid #243244;
+  border-bottom: 1px solid #2a3a50;
   vertical-align: middle;
 }
 .tbl tbody tr:hover {
-  background: #1c2938;
+  background: #1c2a3d;
 }
 .tbl tbody tr:last-child td {
   border-bottom: 0;

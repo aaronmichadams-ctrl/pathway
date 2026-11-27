@@ -147,11 +147,11 @@ export default function TravelPage() {
           <Empty>
             No trips planned for this team.{" "}
             {canManage ? (
-              <button type="button" className="font-medium text-accent hover:underline" onClick={() => setOpen(true)}>
+              <button type="button" className="font-medium text-accent-text hover:underline" onClick={() => setOpen(true)}>
                 Create a trip from the depth chart
               </button>
             ) : (
-              <Link href="/calendar" className="font-medium text-accent hover:underline">
+              <Link href="/calendar" className="font-medium text-accent-text hover:underline">
                 Open the calendar
               </Link>
             )}
@@ -322,7 +322,7 @@ export default function TravelPage() {
                             checked={entry.schoolExcused}
                             disabled={locked || out}
                             onChange={(e) => patchEntry(player.id, { schoolExcused: e.target.checked })}
-                            className="size-4 accent-[#2BB3A3]"
+                            className="size-4 accent-[#2cc5b0]"
                           />
                           <span className={entry.schoolExcused ? "text-ink" : "text-muted"}>{out ? "Not needed" : entry.schoolExcused ? "Excused" : "Pending"}</span>
                         </label>

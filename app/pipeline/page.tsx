@@ -272,7 +272,7 @@ export default function PipelinePage() {
           </table>
           {db.reinforcements.length === 0 ? <Empty>
               No gaps in the depth chart right now.{" "}
-              <Link href="/depth-chart" className="font-medium text-accent hover:underline">
+              <Link href="/depth-chart" className="font-medium text-accent-text hover:underline">
                 Open the depth chart
               </Link>
             </Empty> : null}

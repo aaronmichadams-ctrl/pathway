@@ -3,7 +3,7 @@
 import Link from "next/link";
 import { useSearchParams } from "next/navigation";
 import { useEffect, useMemo, useRef, useState } from "react";
-import { Check, Loader2, Mic, Pencil, RotateCcw, Sparkles, Square, Trash2 } from "lucide-react";
+import { Check, ListChecks, Loader2, Mic, Pencil, RotateCcw, Square, Trash2 } from "lucide-react";
 import { principleFor } from "@/data/principles";
 import { TEAMS, type Corner, type Player, type TeamKey } from "@/data/types";
 import { heroNoteCards, heroTranscript, saveNoteCards } from "@/lib/actions";
@@ -209,7 +209,7 @@ export default function LogPage() {
     <div className="mx-auto max-w-xl">
       <PageHeader
         title="Voice note"
-        subtitle="Hold the button and talk through the session. Pathway turns it into tagged observations per player."
+        subtitle="Hold the button and talk through the session. Promesa turns it into tagged observations per player."
         actions={<Badge tone="info">Team: {teamLabel}</Badge>}
       />
 
@@ -218,7 +218,7 @@ export default function LogPage() {
           {present.length === 0 ? (
             <p className="text-sm text-muted">
               No players were marked present at a session this week, so nobody is waiting for a note.{" "}
-              <Link href="/calendar" className="font-medium text-accent hover:underline">
+              <Link href="/calendar" className="font-medium text-accent-text hover:underline">
                 Open the calendar
               </Link>
             </p>
@@ -270,7 +270,7 @@ export default function LogPage() {
               }}
               className={cn(
                 "flex size-36 touch-none select-none items-center justify-center rounded-full border-4 transition-colors",
-                recording ? "pulse-ring border-accent bg-accent text-bg" : "border-accent/60 bg-raised text-accent hover:bg-[#243244]",
+                recording ? "pulse-ring border-accent bg-accent text-bg" : "border-accent/60 bg-raised text-accent-text hover:bg-[#2a3a50]",
                 phase === "processing" && "opacity-60",
               )}
             >
@@ -301,7 +301,7 @@ export default function LogPage() {
             ) : null}
             {recording ? (
               <>
-                <p className="font-display text-3xl font-semibold text-accent">{fmtTime(seconds)}</p>
+                <p className="font-display text-3xl font-semibold text-accent-text">{fmtTime(seconds)}</p>
                 <p className="text-sm text-muted">Recording. Release or tap again to finish.</p>
               </>
             ) : null}
@@ -337,7 +337,7 @@ export default function LogPage() {
           <section aria-labelledby="extracted-h">
             <div className="mb-2 flex items-center justify-between gap-2">
               <h2 id="extracted-h" className="flex items-center gap-2 font-display text-[15px] font-semibold text-ink">
-                <Sparkles className="size-4 text-accent" aria-hidden="true" /> Extracted observations
+                <ListChecks className="size-4 text-accent-text" aria-hidden="true" /> Extracted observations
               </h2>
               <span className="text-xs text-muted">{drafts.length} found</span>
             </div>

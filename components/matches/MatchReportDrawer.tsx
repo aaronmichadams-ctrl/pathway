@@ -168,7 +168,7 @@ export function MatchReportDrawer({ matchId, onClose }: { matchId: string | null
             {clips.length === 0 ? (
               <p className="text-sm text-muted">
                 No clips linked to this match yet.{" "}
-                <Link href="/film" className="font-medium text-accent hover:underline">
+                <Link href="/film" className="font-medium text-accent-text hover:underline">
                   Link a clip in Film
                 </Link>
               </p>
@@ -185,7 +185,7 @@ export function MatchReportDrawer({ matchId, onClose }: { matchId: string | null
                   </li>
                 ))}
                 <li>
-                  <Link href="/film" className="text-xs font-medium text-accent hover:underline">
+                  <Link href="/film" className="text-xs font-medium text-accent-text hover:underline">
                     Open the clip library
                   </Link>
                 </li>

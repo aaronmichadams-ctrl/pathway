@@ -50,41 +50,41 @@ export default function ProgressionPage() {
         <CardHeader>
           <div>
             <CardTitle className="flex items-center gap-2">
-              <TrendingUp className="size-4 text-accent" aria-hidden="true" /> The pathway
+              <TrendingUp className="size-4 text-accent-text" aria-hidden="true" /> The pathway
             </CardTitle>
             <CardDescription>Players at each academy stage, and how many are being considered for the next step.</CardDescription>
           </div>
         </CardHeader>
         <CardContent>
-          <ol className="flex flex-col gap-2 lg:flex-row lg:items-stretch" aria-label="Pathway stages">
+          <ol className="flex flex-col gap-2 xl:flex-row xl:items-stretch" aria-label="Pathway stages">
             {TEAMS.map((t) => {
               const count = db.players.filter((p) => p.team === t).length;
               const up = movingUpFrom(t);
               return (
-                <li key={t} className="flex flex-1 flex-col gap-2 lg:flex-row lg:items-center">
+                <li key={t} className="flex flex-1 flex-col gap-2 xl:flex-row xl:items-center">
                   <div className={cn("flex-1 rounded-xl border bg-bg p-3.5", team === t ? "border-accent" : "border-line")}>
                     <p className="text-[11px] font-semibold uppercase tracking-wider text-muted">Academy</p>
                     <p className="font-display text-xl font-semibold text-ink">{t}</p>
                     <p className="mt-1 font-display text-3xl font-semibold text-ink">{count}</p>
                     <p className="text-xs text-muted">players</p>
-                    <p className="mt-1.5 text-xs text-[#5fd3c5]">{up} under review for the next step</p>
+                    <p className="mt-1.5 text-xs text-[#2cc5b0]">{up} under review for the next step</p>
                   </div>
-                  <ChevronRight className="mx-auto size-5 shrink-0 rotate-90 text-muted lg:rotate-0" aria-hidden="true" />
+                  <ChevronRight className="mx-auto size-5 shrink-0 rotate-90 text-muted xl:rotate-0" aria-hidden="true" />
                 </li>
               );
             })}
             {PRO_STAGES.map((stage, i) => {
               const n = stageCount(stage);
               return (
-                <li key={stage} className="flex flex-1 flex-col gap-2 lg:flex-row lg:items-center">
+                <li key={stage} className="flex flex-1 flex-col gap-2 xl:flex-row xl:items-center">
                   <div className="flex-1 rounded-xl border border-dashed border-accent/60 bg-accent/5 p-3.5">
-                    <p className="text-[11px] font-semibold uppercase tracking-wider text-accent">Professional</p>
+                    <p className="text-[11px] font-semibold uppercase tracking-wider text-accent-text">Professional</p>
                     <p className="font-display text-xl font-semibold text-ink">{stage}</p>
                     <p className="mt-1 font-display text-3xl font-semibold text-ink">{n}</p>
                     <p className="text-xs text-muted">academy {n === 1 ? "player" : "players"} being considered</p>
                     <p className="mt-1.5 text-xs text-muted">{i === 0 ? "Candidates from the U18s, sample data" : "Reached through Atlanta United 2"}</p>
                   </div>
-                  {i === 0 ? <ChevronRight className="mx-auto size-5 shrink-0 rotate-90 text-muted lg:rotate-0" aria-hidden="true" /> : null}
+                  {i === 0 ? <ChevronRight className="mx-auto size-5 shrink-0 rotate-90 text-muted xl:rotate-0" aria-hidden="true" /> : null}
                 </li>
               );
             })}
@@ -196,7 +196,7 @@ export default function ProgressionPage() {
         <CardHeader>
           <div>
             <CardTitle className="flex items-center gap-2">
-              <GraduationCap className="size-4 text-accent" aria-hidden="true" /> College pathway, U16 and U18
+              <GraduationCap className="size-4 text-accent-text" aria-hidden="true" /> College pathway, U16 and U18
             </CardTitle>
             <CardDescription>Every player gets a pathway, whether pro or college. NCAA core-course status comes from Academics, owned by Stewart Lathan.</CardDescription>
           </div>

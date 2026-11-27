@@ -81,7 +81,7 @@ export default function PlayersPage() {
             No players match these filters.{" "}
             <button
               type="button"
-              className="font-medium text-accent hover:underline"
+              className="font-medium text-accent-text hover:underline"
               onClick={() => {
                 setQ("");
                 setPosition("all");

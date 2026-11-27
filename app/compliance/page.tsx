@@ -61,7 +61,7 @@ export default function CompliancePage() {
         return [GROUPS.find((g) => g.key === c.group)!.label, c.subjectName, c.team ?? "", r.name, STATUS[c.status].label, c.due, r.blocks.join(" / ") || "Nothing", c.reminded ? "Yes" : "No"];
       }),
     ];
-    downloadFile(`pathway-compliance-audit-${isoIn(0)}.csv`, toCsv(rows));
+    downloadFile(`promesa-compliance-audit-${isoIn(0)}.csv`, toCsv(rows));
     toast("Audit report downloaded.");
   };
 
@@ -206,11 +206,11 @@ export default function CompliancePage() {
           {open.length === 0 ? <Empty>
               No open compliance items.{" "}
               {group !== "all" ? (
-                <button type="button" className="font-medium text-accent hover:underline" onClick={() => setGroup("all")}>
+                <button type="button" className="font-medium text-accent-text hover:underline" onClick={() => setGroup("all")}>
                   Show all groups
                 </button>
               ) : (
-                <Link href="/settings#requirements" className="font-medium text-accent hover:underline">
+                <Link href="/settings#requirements" className="font-medium text-accent-text hover:underline">
                   Review requirement rules
                 </Link>
               )}

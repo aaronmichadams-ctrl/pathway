@@ -3,17 +3,18 @@
 import Link from "next/link";
 import { useEffect, useMemo, useState } from "react";
 import * as DialogPrimitive from "@radix-ui/react-dialog";
-import { ArrowRight, CornerDownLeft, Search, Sparkles, X } from "lucide-react";
+import { ArrowRight, CornerDownLeft, MessageCircle, Search, X } from "lucide-react";
 import { useApp } from "@/lib/store";
 import { cn } from "@/lib/utils";
 import { Avatar, PositionChip } from "../common";
-import { answerQuestion, ASK_FALLBACK, ASK_QUESTIONS, matchQuestion } from "./askPathway";
+import { answerQuery, ASK_FALLBACK, ASK_QUESTIONS } from "./askPathway";
 
-type Asked = { kind: "answer"; id: string } | { kind: "fallback"; text: string } | null;
+/** The question that was asked, as typed or as picked from the suggestions. */
+type Asked = string | null;
 
-/** Top bar search. Opens a command palette with "Ask Pathway" first and player and staff search below. */
+/** Top bar search. Opens a command palette with "Ask Promesa" first and player and staff search below. */
 export function CommandPalette() {
-  const { db, role, visiblePlayers } = useApp();
+  const { db, role, team, visiblePlayers } = useApp();
   const [open, setOpen] = useState(false);
   const [q, setQ] = useState("");
   const [asked, setAsked] = useState<Asked>(null);
@@ -49,16 +50,15 @@ export function CommandPalette() {
   }, [q, db, visiblePlayers, role]);
   const hasResults = results.players.length + results.staff.length > 0;
 
-  const answer = asked?.kind === "answer" ? answerQuestion(asked.id, db, role) : null;
-  const askedQuestion = asked?.kind === "answer" ? ASK_QUESTIONS.find((x) => x.id === asked.id)?.question : null;
+  // The top bar team filter applies unless the question names an age group itself.
+  const answer = asked ? answerQuery(asked, db, role, team) : null;
   const term = q.trim().toLowerCase();
   const suggestions = asked || term.length < 2 ? ASK_QUESTIONS : ASK_QUESTIONS.filter((s) => s.question.toLowerCase().includes(term));
 
   const submit = () => {
     const text = q.trim();
     if (!text) return;
-    const id = matchQuestion(text);
-    setAsked(id ? { kind: "answer", id } : { kind: "fallback", text });
+    setAsked(text);
   };
 
   const sectionLabel = "px-2 pb-1 pt-2 text-[11px] font-semibold uppercase tracking-wider text-muted";
@@ -68,11 +68,11 @@ export function CommandPalette() {
       <DialogPrimitive.Trigger asChild>
         <button
           type="button"
-          aria-label="Search or ask Pathway"
-          className="flex h-9 min-w-0 flex-1 items-center gap-2 rounded-lg border border-line bg-bg px-2.5 text-left text-sm text-muted hover:border-[#33455c] hover:text-ink md:max-w-xs"
+          aria-label="Search or ask Promesa"
+          className="flex h-9 min-w-0 flex-1 items-center gap-2 rounded-lg border border-line bg-bg px-2.5 text-left text-sm text-muted hover:border-[#64788f] hover:text-ink lg:max-w-xs"
         >
           <Search className="size-4 shrink-0" aria-hidden="true" />
-          <span className="min-w-0 flex-1 truncate">Search or ask Pathway</span>
+          <span className="min-w-0 flex-1 truncate">Search or ask Promesa</span>
           <kbd className="hidden shrink-0 rounded border border-line bg-surface px-1.5 py-0.5 font-sans text-[10px] font-medium text-muted lg:inline">Ctrl K</kbd>
         </button>
       </DialogPrimitive.Trigger>
@@ -82,7 +82,7 @@ export function CommandPalette() {
           aria-describedby={undefined}
           className="fixed left-1/2 top-3 z-50 flex max-h-[calc(100dvh-1.5rem)] w-[calc(100vw-1.5rem)] max-w-2xl -translate-x-1/2 flex-col overflow-hidden rounded-xl border border-line bg-surface shadow-2xl sm:top-[10vh] sm:max-h-[78vh]"
         >
-          <DialogPrimitive.Title className="sr-only">Search and Ask Pathway</DialogPrimitive.Title>
+          <DialogPrimitive.Title className="sr-only">Search and Ask Promesa</DialogPrimitive.Title>
           <form
             className="flex items-center gap-2 border-b border-line px-3"
             onSubmit={(e) => {
@@ -115,13 +115,13 @@ export function CommandPalette() {
           </form>
 
           <div className="min-h-0 flex-1 overflow-y-auto p-1.5" aria-live="polite">
-            <p className={cn(sectionLabel, "flex items-center gap-1.5 text-accent")}>
-              <Sparkles className="size-3.5" aria-hidden="true" /> Ask Pathway
+            <p className={cn(sectionLabel, "flex items-center gap-1.5 text-accent-text")}>
+              <MessageCircle className="size-3.5" aria-hidden="true" /> Ask Promesa
             </p>
 
             {answer ? (
               <div className="mx-1 mb-2 rounded-lg border border-line bg-raised p-3">
-                <p className="text-xs text-muted">{askedQuestion}</p>
+                <p className="text-xs text-muted">{asked}</p>
                 <p className="mt-1 text-sm font-medium text-ink">{answer.sentence}</p>
                 {answer.rows.length ? (
                   <div className="mt-2.5 overflow-x-auto rounded-lg border border-line bg-surface">
@@ -156,7 +156,7 @@ export function CommandPalette() {
                 <div className="mt-2.5 flex flex-wrap items-center justify-between gap-2">
                   <span className="text-[11px] text-muted">Computed from the sample data. No external AI call.</span>
                   {answer.more ? (
-                    <Link href={answer.more.href} onClick={close} className="inline-flex items-center gap-1 text-sm font-medium text-accent hover:underline">
+                    <Link href={answer.more.href} onClick={close} className="inline-flex items-center gap-1 text-sm font-medium text-accent-text hover:underline">
                       {answer.more.label} <ArrowRight className="size-3.5" aria-hidden="true" />
                     </Link>
                   ) : null}
@@ -164,7 +164,7 @@ export function CommandPalette() {
               </div>
             ) : null}
 
-            {asked?.kind === "fallback" ? <p className="mx-1 mb-1 rounded-lg border border-line bg-raised px-3 py-2.5 text-sm text-ink">{ASK_FALLBACK}</p> : null}
+            {asked && !answer ? <p className="mx-1 mb-1 rounded-lg border border-line bg-raised px-3 py-2.5 text-sm text-ink">{ASK_FALLBACK}</p> : null}
 
             {answer ? <p className={sectionLabel}>Ask something else</p> : null}
             <ul>
@@ -172,23 +172,23 @@ export function CommandPalette() {
                 <li key={s.id}>
                   <button
                     type="button"
-                    onClick={() => setAsked({ kind: "answer", id: s.id })}
+                    onClick={() => setAsked(s.question)}
                     className={cn(
                       "flex w-full items-center gap-2 rounded-lg px-2 py-2 text-left text-sm hover:bg-raised",
-                      asked?.kind === "answer" && asked.id === s.id ? "text-muted" : "text-ink",
+                      asked === s.question ? "text-muted" : "text-ink",
                     )}
                   >
-                    <Sparkles className="size-3.5 shrink-0 text-accent" aria-hidden="true" />
+                    <MessageCircle className="size-3.5 shrink-0 text-accent-text" aria-hidden="true" />
                     <span className="min-w-0 flex-1">{s.question}</span>
                   </button>
                 </li>
               ))}
             </ul>
             {!asked && term.length >= 2 && suggestions.length === 0 && !hasResults ? (
-              <p className="px-2 py-2 text-sm text-muted">Press Enter to ask Pathway.</p>
+              <p className="px-2 py-2 text-sm text-muted">Press Enter to ask Promesa.</p>
             ) : null}
 
-            {term.length >= 2 ? (
+            {asked ? null : term.length >= 2 ? (
               <>
                 <p className={sectionLabel}>Players</p>
                 {results.players.length === 0 ? <p className="px-2 py-1.5 text-sm text-muted">No players match for this role.</p> : null}

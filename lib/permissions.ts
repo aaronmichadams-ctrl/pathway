@@ -214,6 +214,19 @@ export function navFor(role: RoleKey, db?: Dataset): NavItem[] {
   });
 }
 
+/** Every page in the demo. Anything else is a "Page not found", whatever the role. */
+const STATIC_ROUTES = new Set([
+  "/", "/methodology", "/calendar", "/players", "/log", "/staff-board", "/film", "/depth-chart", "/matches", "/progression", "/travel",
+  "/health", "/reminders", "/compliance", "/academics", "/pipeline", "/reports", "/checkin", "/privacy", "/pilot", "/settings", "/settings/import",
+]);
+
+/** True when the path is a real page: a static route, or a player profile or parent report (one segment after the base). */
+export function isKnownRoute(pathname: string): boolean {
+  const path = pathname.length > 1 ? pathname.replace(/\/+$/, "") : pathname;
+  if (STATIC_ROUTES.has(path)) return true;
+  return /^\/(players|report)\/[^/]+$/.test(path);
+}
+
 /** True when the role may open a route. Used by the shell to show a "No access" state. */
 export function canOpen(role: RoleKey, pathname: string, db: Dataset): boolean {
   if (pathname === "/" || pathname === "/privacy" || pathname === "/pilot") return true;

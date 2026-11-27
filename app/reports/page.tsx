@@ -60,7 +60,7 @@ export default function ReportsPage() {
         {rows.length === 0 ? (
           <Empty>
             No reports match this filter.{" "}
-            <button type="button" className="font-medium text-accent hover:underline" onClick={() => setStatus("all")}>
+            <button type="button" className="font-medium text-accent-text hover:underline" onClick={() => setStatus("all")}>
               Show all reports
             </button>
           </Empty>

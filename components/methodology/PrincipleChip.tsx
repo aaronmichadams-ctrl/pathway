@@ -13,7 +13,7 @@ export function PrincipleChip({ principleId, className }: { principleId?: string
   const principle = principleById(db, principleId);
   if (!principle) return null;
   const cls = cn(
-    "inline-flex items-center gap-1 rounded-full border border-teal/40 bg-teal/10 px-2 py-0.5 text-[11px] font-medium leading-4 text-[#5fd3c5] whitespace-nowrap",
+    "inline-flex items-center gap-1 rounded-full border border-teal/40 bg-teal/10 px-2 py-0.5 text-[11px] font-medium leading-4 text-[#2cc5b0] whitespace-nowrap",
     className,
   );
   const body = (

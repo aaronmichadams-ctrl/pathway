@@ -186,7 +186,7 @@ export default function StaffBoardPage() {
           </div>
           <PositionChip position={player.position} />
           <StatusPill player={player} />
-          {player.growthPhase ? <Badge tone="accent">Growth phase</Badge> : null}
+          {player.growthPhase ? <Badge tone="info">Growth phase</Badge> : null}
           {player.playingUpTo ? <Badge tone="info">Playing up with {player.playingUpTo}</Badge> : null}
         </CardContent>
       </Card>
@@ -344,7 +344,7 @@ export default function StaffBoardPage() {
             </Field>
             {canFlagLimit ? (
               <label className="flex items-start gap-2 text-sm text-ink">
-                <input type="checkbox" name="constraint" className="mt-0.5 size-4 accent-[#F08A3C]" />
+                <input type="checkbox" name="constraint" className="mt-0.5 size-4 accent-[#ff7a3d]" />
                 <span>
                   Set as a load limit
                   <span className="block text-xs text-muted">Limits show as constraints and override training items.</span>

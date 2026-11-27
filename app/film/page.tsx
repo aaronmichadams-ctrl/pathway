@@ -73,7 +73,7 @@ export default function FilmPage() {
             No clips match these filters.{" "}
             <button
               type="button"
-              className="font-medium text-accent hover:underline"
+              className="font-medium text-accent-text hover:underline"
               onClick={() => {
                 setQ("");
                 setSource("all");

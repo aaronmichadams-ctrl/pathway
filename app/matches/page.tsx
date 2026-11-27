@@ -92,7 +92,7 @@ export default function MatchesPage() {
         {matches.length === 0 ? (
           <Empty>
             No matches played yet this season.{" "}
-            <Link href="/calendar" className="font-medium text-accent hover:underline">
+            <Link href="/calendar" className="font-medium text-accent-text hover:underline">
               See upcoming fixtures in the calendar
             </Link>
           </Empty>
@@ -129,7 +129,7 @@ export default function MatchesPage() {
                       <td>{m.competition}</td>
                       <td>
                         {m.clipIds.length ? (
-                          <Link href="/film" className="inline-flex items-center gap-1 whitespace-nowrap text-accent hover:underline">
+                          <Link href="/film" className="inline-flex items-center gap-1 whitespace-nowrap text-accent-text hover:underline">
                             <Film className="size-3.5" aria-hidden="true" /> {m.clipIds.length} {m.clipIds.length === 1 ? "clip" : "clips"}
                           </Link>
                         ) : (
@@ -232,7 +232,7 @@ export default function MatchesPage() {
             {playingUp.length === 0 ? (
               <Empty>
                 No {current} players are playing up right now.{" "}
-                <Link href="/progression" className="font-medium text-accent hover:underline">
+                <Link href="/progression" className="font-medium text-accent-text hover:underline">
                   See the progression page
                 </Link>
               </Empty>

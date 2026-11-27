@@ -153,7 +153,7 @@ function GrowthTracker({ players }: { players: Player[] }) {
           </Select>
         </Field>
         <div className="flex flex-wrap items-center gap-2 text-xs text-muted">
-          {player.growthPhase ? <Badge tone="accent">Growth phase: load reduced</Badge> : <Badge tone="success">Steady growth</Badge>}
+          {player.growthPhase ? <Badge tone="info">Growth phase: load reduced</Badge> : <Badge tone="success">Steady growth</Badge>}
           <span>
             {last.heightCm} cm, up {(last.heightCm - first.heightCm).toFixed(1)} cm in 7 months ({player.growthRateCmPerMonth.toFixed(2)} cm per month now)
           </span>
@@ -162,14 +162,14 @@ function GrowthTracker({ players }: { players: Player[] }) {
       <div className="h-64" role="img" aria-label={`Height over time for ${player.name}, from ${first.heightCm} to ${last.heightCm} centimeters`}>
         <ResponsiveContainer width="100%" height="100%">
           <LineChart data={data} margin={{ top: 8, right: 12, bottom: 0, left: -12 }}>
-            <CartesianGrid stroke="#243244" vertical={false} />
-            <XAxis dataKey="date" tick={{ fill: "#93A3B5", fontSize: 11 }} stroke="#243244" />
-            <YAxis domain={[min, max]} tick={{ fill: "#93A3B5", fontSize: 11 }} stroke="#243244" unit=" cm" width={64} />
-            <Tooltip contentStyle={{ background: "#1C2938", border: "1px solid #243244", borderRadius: 8, color: "#E8EEF4" }} formatter={(v) => [`${v} cm`, "Height"]} />
+            <CartesianGrid stroke="#2a3a50" vertical={false} />
+            <XAxis dataKey="date" tick={{ fill: "#a3b1c2", fontSize: 11 }} stroke="#2a3a50" />
+            <YAxis domain={[min, max]} tick={{ fill: "#a3b1c2", fontSize: 11 }} stroke="#2a3a50" unit=" cm" width={64} />
+            <Tooltip contentStyle={{ background: "#1c2a3d", border: "1px solid #2a3a50", borderRadius: 8, color: "#eef2f6" }} formatter={(v) => [`${v} cm`, "Height"]} />
             {player.growthPhase ? (
-              <ReferenceArea x1={data[3].date} x2={data[data.length - 1].date} fill="#F08A3C" fillOpacity={0.14} label={{ value: "Growth phase", fill: "#F08A3C", fontSize: 11, position: "insideTop" }} />
+              <ReferenceArea x1={data[3].date} x2={data[data.length - 1].date} fill="#ff7a3d" fillOpacity={0.14} label={{ value: "Growth phase", fill: "#ff7a3d", fontSize: 11, position: "insideTop" }} />
             ) : null}
-            <Line type="monotone" dataKey="height" stroke="#2BB3A3" strokeWidth={2} dot={{ r: 3, fill: "#2BB3A3" }} isAnimationActive={false} />
+            <Line type="monotone" dataKey="height" stroke="#2cc5b0" strokeWidth={2} dot={{ r: 3, fill: "#2cc5b0" }} isAnimationActive={false} />
           </LineChart>
         </ResponsiveContainer>
       </div>
@@ -309,7 +309,7 @@ export default function HealthPage() {
         <Kpi label="Available" value={count("available") + count("capped")} hint={`of ${visiblePlayers.length} players`} tone="success" icon={<Check />} />
         <Kpi label="Injured" value={count("injured")} hint="Locked out of selection" tone="danger" icon={<HeartPulse />} />
         <Kpi label="Modified training" value={count("modified")} hint="Includes growth-phase load reduction" tone="warning" icon={<Activity />} />
-        <Kpi label="Prevention alerts" value={openAlerts.length} hint="Open, waiting for staff review" tone="accent" icon={<ShieldAlert />} />
+        <Kpi label="Prevention alerts" value={openAlerts.length} hint="Open, waiting for staff review" tone="info" icon={<ShieldAlert />} />
       </div>
 
       <div className="grid gap-5 xl:grid-cols-2">
@@ -329,7 +329,7 @@ export default function HealthPage() {
                   {can(role, "logInjury") ? (
                     <>
                       {" "}
-                      <button type="button" className="font-medium text-accent hover:underline" onClick={() => setLogOpen(true)}>
+                      <button type="button" className="font-medium text-accent-text hover:underline" onClick={() => setLogOpen(true)}>
                         Log an injury
                       </button>
                     </>
@@ -372,14 +372,14 @@ export default function HealthPage() {
               <CardTitle>Prevention alerts</CardTitle>
               <CardDescription>Suggestions only. Staff approve every change.</CardDescription>
             </div>
-            <Badge tone="accent">{openAlerts.length} open</Badge>
+            <Badge tone="info">{openAlerts.length} open</Badge>
           </CardHeader>
           <ul className="max-h-[640px] divide-y divide-line overflow-y-auto">
             {alerts.length === 0 ? (
               <li>
                 <Empty>
                   No open alerts for this group.{" "}
-                  <Link href="/players" className="font-medium text-accent hover:underline">
+                  <Link href="/players" className="font-medium text-accent-text hover:underline">
                     Review players
                   </Link>
                 </Empty>
@@ -487,7 +487,7 @@ export default function HealthPage() {
           {wellnessRows.length === 0 ? (
             <Empty>
               No check-ins yet. Players check in from their phone each morning.{" "}
-              <Link href="/reminders" className="font-medium text-accent hover:underline">
+              <Link href="/reminders" className="font-medium text-accent-text hover:underline">
                 Open reminders
               </Link>
             </Empty>

@@ -37,7 +37,7 @@ export function ClipCard({ clip, db, showPlayers = true }: { clip: Clip; db: Dat
         {showPlayers && names.length ? <p className="mt-2 text-xs text-muted">Tagged: {names.join(", ")}</p> : null}
         {focus ? <p className="mt-1 text-xs text-muted">Focus area: {focus.title}</p> : null}
         {clip.url ? (
-          <a href={clip.url} target="_blank" rel="noopener noreferrer" className="mt-2 inline-flex items-center gap-1 text-xs font-medium text-accent hover:underline">
+          <a href={clip.url} target="_blank" rel="noopener noreferrer" className="mt-2 inline-flex items-center gap-1 text-xs font-medium text-accent-text hover:underline">
             <ExternalLink className="size-3" aria-hidden="true" /> Open link
           </a>
         ) : null}

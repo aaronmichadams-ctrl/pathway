@@ -1,4 +1,4 @@
-# Pathway: 5-minute demo script
+# Promesa: 5-minute demo script
 
 For presenting to an academy director. The walkthrough follows one fictional player, **Marcus Reed** (U15, #6, central midfielder), from a coach's voice note to the parent's phone, and ends on the pilot plan.
 
@@ -97,7 +97,7 @@ Role: **Academy Director**. Page: **Pilot plan**.
 
 ## If you have two more minutes
 
-- **Ask Pathway**: press Cmd+K (Ctrl+K on Windows) and click "Who is missing travel consent for this weekend?"
+- **Ask Promesa**: press Cmd+K (Ctrl+K on Windows) and click "Who is missing travel consent for this weekend?", or type your own, for example "Which U16 players are in a growth phase?"
 - **Calendar**: open a training session, mark one player late. Attendance is one tap and feeds the parent report.
 - **Matches**: the minutes chart flags players under 40% of available minutes.
 - **Progression**: "Every player gets a pathway, whether pro or college."
@@ -109,6 +109,6 @@ Role: **Academy Director**. Page: **Pilot plan**.
 |---|---|
 | Is this real data? | No. Marcus Reed and every other player are fictional. Staff names and titles come from the public academy staff page and only appear as authors of neutral or positive notes and as task owners. |
 | Does it connect to Hudl? | Clips are linked by URL today. A direct integration needs a partnership with Hudl. |
-| Is the AI real? | In this demo the voice note is simulated with prewritten transcripts, Ask Pathway answers six prepared questions from the sample data, and alerts are rule-based. No external AI service is called. |
+| Is the AI real? | In this demo the voice note is simulated with prewritten transcripts, Ask Promesa answers questions with fixed rules over the sample data, and alerts are rule-based. No external AI service is called. |
 | Who can see medical, school and welfare data? | Access follows the permissions matrix on the Privacy and data page. Welfare notes are visible only to the Psychologist, the Player Welfare and Education Officer and the Academy Director. Use "View as" to show any role live. |
 | Where would our data live? | The Privacy and data page describes the intended production setup. Those items are labelled "Planned for production". The demo stores nothing. |

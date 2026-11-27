@@ -190,7 +190,7 @@ export default function MethodologyPage() {
           <CardContent className="grid gap-4 md:grid-cols-2 xl:grid-cols-4">
             {MOMENTS.map((m) => (
               <section key={m} aria-label={MOMENT_LABEL[m]}>
-                <h3 className="mb-2 font-display text-sm font-semibold text-accent">{MOMENT_LABEL[m]}</h3>
+                <h3 className="mb-2 font-display text-sm font-semibold text-accent-text">{MOMENT_LABEL[m]}</h3>
                 <ul className="space-y-1.5">
                   {db.principles
                     .filter((p) => p.moment === m)
@@ -208,7 +208,7 @@ export default function MethodologyPage() {
                             )}
                           >
                             {p.statement}
-                            {active ? <span className="mt-0.5 block text-[11px] font-semibold uppercase tracking-wider text-accent">Open below</span> : null}
+                            {active ? <span className="mt-0.5 block text-[11px] font-semibold uppercase tracking-wider text-accent-text">Open below</span> : null}
                           </button>
                         </li>
                       );
@@ -248,7 +248,7 @@ export default function MethodologyPage() {
               {MOMENTS.map((m) => (
                 <tbody key={m}>
                   <tr>
-                    <th colSpan={TEAMS.length + 1} scope="colgroup" className="!bg-raised !text-accent">
+                    <th colSpan={TEAMS.length + 1} scope="colgroup" className="!bg-raised !text-accent-text">
                       {MOMENT_LABEL[m]}
                     </th>
                   </tr>
@@ -303,7 +303,7 @@ export default function MethodologyPage() {
                 Observations from the last 30 days and focus areas that reference each principle{team === "All" ? ", by team" : ` for ${team}`}.
               </CardDescription>
             </div>
-            <Link href="/players" className="text-sm font-medium text-accent hover:underline">
+            <Link href="/players" className="text-sm font-medium text-accent-text hover:underline">
               Open players
             </Link>
           </CardHeader>

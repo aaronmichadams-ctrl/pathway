@@ -25,7 +25,7 @@ function GpaTrend({ trend }: { trend: number[] }) {
   return (
     <span className="flex items-center gap-2 whitespace-nowrap">
       <svg width={w} height={h} aria-hidden="true">
-        <polyline points={pts} fill="none" stroke={up ? "#7FD1B5" : "#F2877A"} strokeWidth="1.5" />
+        <polyline points={pts} fill="none" stroke={up ? "#2cc5b0" : "#ff6b6b"} strokeWidth="1.5" />
       </svg>
       <span className="tabular-nums text-ink">{last.toFixed(2)}</span>
       <span className={cn("flex items-center gap-0.5 text-xs", up ? "text-success" : "text-danger")}>
@@ -87,7 +87,7 @@ export default function AcademicsPage() {
       ) : null}
 
       {!isParent ? (
-        <div className="mb-5 grid gap-3 md:grid-cols-3">
+        <div className="mb-5 grid gap-3 xl:grid-cols-3">
           {[
             { icon: <Cloud />, name: "Atlanta International School", how: "Nightly sync, simulated", n: src("ais"), tone: "teal" as const },
             { icon: <Laptop />, name: "Online school", how: "Weekly progress export", n: src("online"), tone: "info" as const },
@@ -117,7 +117,7 @@ export default function AcademicsPage() {
         <Kpi label="Need support" value={need.length} hint="Active support plans below" tone="warning" icon={<BookOpen />} />
         {grades ? (
           <>
-            <Kpi label="Missing assignments" value={missing} hint={`${missingTravel} link to travel days`} tone="accent" icon={<Bus />} />
+            <Kpi label="Missing assignments" value={missing} hint={`${missingTravel} link to travel days`} tone="info" icon={<Bus />} />
             <Kpi label="Study hall attendance" value={`${studyHall}%`} hint="Wednesday sessions, last 4 weeks" tone="teal" />
           </>
         ) : (
@@ -233,7 +233,7 @@ export default function AcademicsPage() {
           )}
           {(grades ? need.length : rows.length) === 0 ? <Empty>
               {grades ? "No players need academic support right now. Nice work." : "No players to show for this view."}{" "}
-              <Link href="/players" className="font-medium text-accent hover:underline">
+              <Link href="/players" className="font-medium text-accent-text hover:underline">
                 Open the player list
               </Link>
             </Empty> : null}
@@ -303,7 +303,7 @@ export default function AcademicsPage() {
               <li>
                 <Empty>
                   No sessions scheduled this week.{" "}
-                  <Link href="/calendar" className="font-medium text-accent hover:underline">
+                  <Link href="/calendar" className="font-medium text-accent-text hover:underline">
                     Open the calendar
                   </Link>
                 </Empty>

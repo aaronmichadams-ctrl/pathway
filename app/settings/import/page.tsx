@@ -139,7 +139,7 @@ export default function ImportPage() {
         subtitle="Load a real roster for the pilot. The file is read in this browser and never uploaded."
         actions={
           <>
-            <Button variant="secondary" onClick={() => downloadFile("pathway-roster-template.csv", TEMPLATE)}>
+            <Button variant="secondary" onClick={() => downloadFile("promesa-roster-template.csv", TEMPLATE)}>
               <Download /> Download template CSV
             </Button>
             {db.importedRoster ? (

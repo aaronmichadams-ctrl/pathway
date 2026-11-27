@@ -48,7 +48,7 @@ export default function RemindersPage() {
                   {present.length > 0 && logged === present.length
                     ? "All players logged this week. Nice work. "
                     : "Only players who were present at a session count. A player is logged with one observation in the last 7 days. "}
-                  <Link href="/log" className="font-medium text-accent hover:underline">
+                  <Link href="/log" className="font-medium text-accent-text hover:underline">
                     Record a voice note
                   </Link>
                 </p>
@@ -60,7 +60,7 @@ export default function RemindersPage() {
             <Card>
               <Empty>
                 No open reminders for this role. Reminder types that are switched off stay hidden.{" "}
-                <Link href="/" className="font-medium text-accent hover:underline">
+                <Link href="/" className="font-medium text-accent-text hover:underline">
                   Back to the dashboard
                 </Link>
               </Empty>

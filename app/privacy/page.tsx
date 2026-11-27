@@ -101,7 +101,7 @@ export default function PrivacyPage() {
   });
 
   const exportSample = () => {
-    downloadFile(family ? "pathway-sample-export-my-child.csv" : "pathway-sample-export.csv", toCsv(exportRows(db, scopeIds)));
+    downloadFile(family ? "promesa-sample-export-my-child.csv" : "promesa-sample-export.csv", toCsv(exportRows(db, scopeIds)));
     toast(family ? "Sample export downloaded for your child only." : `Sample export downloaded for ${scopeIds.length} fictional players.`);
   };
 
@@ -117,7 +117,7 @@ export default function PrivacyPage() {
         <CardHeader>
           <div>
             <CardTitle className="flex items-center gap-2">
-              <Eye className="size-4 text-accent" aria-hidden="true" /> Who sees what
+              <Eye className="size-4 text-accent-text" aria-hidden="true" /> Who sees what
             </CardTitle>
             <CardDescription>Access follows the role. Medical, academic and welfare data are the most protected.</CardDescription>
           </div>
@@ -160,7 +160,7 @@ export default function PrivacyPage() {
                   <tr key={r.key}>
                     <td className="whitespace-nowrap font-medium text-ink">
                       {r.label}
-                      {r.key === role ? <span className="ml-1.5 text-xs font-normal text-accent">(you)</span> : null}
+                      {r.key === role ? <span className="ml-1.5 text-xs font-normal text-accent-text">(you)</span> : null}
                     </td>
                     <td className="min-w-44 text-muted">{r.sees}</td>
                     {(["medical", "academic", "welfare"] as const).map((k) => (
@@ -180,7 +180,7 @@ export default function PrivacyPage() {
         <CardHeader>
           <div>
             <CardTitle className="flex items-center gap-2">
-              <FileSignature className="size-4 text-accent" aria-hidden="true" /> Consent
+              <FileSignature className="size-4 text-accent-text" aria-hidden="true" /> Consent
             </CardTitle>
             <CardDescription>
               What parents and guardians sign before any data is held. {family ? `Status for ${child?.firstName ?? "your child"}.` : "Status counts come from the Compliance page."}
@@ -213,16 +213,16 @@ export default function PrivacyPage() {
         <Card>
           <CardHeader>
             <CardTitle className="flex items-center gap-2">
-              <Building2 className="size-4 text-accent" aria-hidden="true" /> Data ownership
+              <Building2 className="size-4 text-accent-text" aria-hidden="true" /> Data ownership
             </CardTitle>
           </CardHeader>
           <CardContent className="space-y-2 text-sm text-ink">
-            <p>The club owns its data. Pathway processes it on the club&apos;s behalf and only for the purposes the club sets.</p>
+            <p>The club owns its data. Promesa processes it on the club&apos;s behalf and only for the purposes the club sets.</p>
             <p className="text-xs text-muted">The points below are the intended terms for a live agreement with the club.</p>
             <ul className="list-disc space-y-1 pl-5 text-muted">
-              <li>Pathway does not sell player data or share it with third parties.</li>
+              <li>Promesa does not sell player data or share it with third parties.</li>
               <li>Player data is not used to train AI models.</li>
-              <li>If the club stops using Pathway, it gets a full export and the data is deleted.</li>
+              <li>If the club stops using Promesa, it gets a full export and the data is deleted.</li>
               <li>Partner clubs share data only with parent consent.</li>
             </ul>
           </CardContent>
@@ -255,7 +255,7 @@ export default function PrivacyPage() {
         <CardHeader>
           <div>
             <CardTitle className="flex items-center gap-2">
-              <Lock className="size-4 text-accent" aria-hidden="true" /> Storage and security
+              <Lock className="size-4 text-accent-text" aria-hidden="true" /> Storage and security
             </CardTitle>
             <CardDescription>The intended setup for a live club. None of this applies to the demo, which keeps no data.</CardDescription>
           </div>
